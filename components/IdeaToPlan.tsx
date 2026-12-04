@@ -132,6 +132,10 @@ export default function IdeaToPlan() {
   const [form, setForm] = useState<FormData>(initialForm);
   const [status, setStatus] = useState<SubmitStatus>("idle");
   const [errorMsg, setErrorMsg] = useState("");
+  // What the server says happened to the order: a plan run started, one was already under way, or a
+  // plan already exists for this payment. The success screen says which, so it never claims a start
+  // that did not happen.
+  const [submitState, setSubmitState] = useState<"started" | "in_progress" | "already_completed">("started");
   const [stripeSessionId, setStripeSessionId] = useState<string | null>(null);
 const [paymentError, setPaymentError] = useState("");
   const [planSelected, setPlanSelected] = useState(false);
@@ -284,6 +288,11 @@ const [paymentError, setPaymentError] = useState("");
       });
 
       if (res.ok) {
+        let state: unknown;
+        try {
+          state = (await res.json())?.state;
+        } catch {}
+        setSubmitState(state === "in_progress" || state === "already_completed" ? state : "started");
         setStatus("success");
         sessionStorage.removeItem("i2p_prefill_idea");
         setForm(initialForm);
@@ -571,14 +580,23 @@ const [paymentError, setPaymentError] = useState("");
                     style={{ color: "#C9A030" }}
                   />
                   <h3 className="text-2xl font-bold mb-s3" style={{ color: "#0D1117" }}>
-                    You&apos;re in the queue!
+                    {submitState === "already_completed"
+                      ? "Your plan is already prepared"
+                      : submitState === "in_progress"
+                        ? "We already have your order"
+                        : "You’re in the queue!"}
                   </h3>
                   <p className="text-gray-600 mb-s2">
-                    Payment received and idea submitted. Your plan is in the queue.
-                    Delivery within 72 hours.
+                    {submitState === "already_completed"
+                      ? "A plan has already been prepared for this payment, so nothing new was started."
+                      : submitState === "in_progress"
+                        ? "Your plan is already being prepared from the answers you sent earlier, so nothing new was started. Delivery within 72 hours of your first submission."
+                        : "Payment received and idea submitted. Your plan is in the queue. Delivery within 72 hours."}
                   </p>
                   <p className="text-gray-500 text-sm">
-                    Check your inbox and spam, just in case.
+                    {submitState === "started"
+                      ? "Check your inbox and spam, just in case."
+                      : "Check your inbox and spam. If you need a change, or cannot find it, email us and we will sort it out."}
                   </p>
                   <button
                     onClick={closeForm}

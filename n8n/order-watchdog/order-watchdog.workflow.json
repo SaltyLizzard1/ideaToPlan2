@@ -1,0 +1,279 @@
+{
+  "name": "IdeaToPlan - Order Watchdog (reports paid orders that stalled, never re-runs, never emails customers)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 30
+            }
+          ]
+        }
+      },
+      "id": "every-30-minutes",
+      "name": "Every 30 Minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://yglmlnfsyzsvozxirlpo.supabase.co/rest/v1/rpc/i2p_orders_needing_attention",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ { p_unsubmitted_minutes: 120, p_failed_minutes: 30 } }}",
+        "options": {}
+      },
+      "id": "find-orders-needing-attention",
+      "name": "Find Orders Needing Attention",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        224,
+        0
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "oxQOdBDbGP7WmsX1",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ !!$json.kind }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "anything-to-report",
+      "name": "Anything To Report?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// One email for everything that needs the owner. Reports only: nothing here changes an order, starts a run or contacts a customer.\nconst rows = $input.all().map((i) => i.json).filter((r) => r && r.kind);\nconst TITLES = {\n  paid_not_submitted: \"PAID, NO INTAKE FORM SUBMITTED\",\n  submit_failed: \"SUBMITTED, BUT THE ORDER DID NOT REACH THE PIPELINE AND NO RETRY HAS SUCCEEDED\",\n  attempt_failed: \"THE PLAN RUN FAILED OR STOPPED RESPONDING\",\n};\nconst NEXT = {\n  paid_not_submitted: \"Email the customer the link back to their intake form, or refund them in Stripe.\",\n  submit_failed: \"Their answers are in i2p_orders.intake if the detail says they were saved. Contact the customer, or start the order by hand.\",\n  attempt_failed: \"Read the attempt history in i2p_order_attempts for this session, then start a recovery attempt by hand. The gate will not let it run twice.\",\n};\nconst when = (t) => new Date(t).toLocaleString(\"en-GB\", { timeZone: \"Asia/Bangkok\", dateStyle: \"medium\", timeStyle: \"short\" }) + \" Chiang Mai\";\nconst sections = [];\nfor (const kind of Object.keys(TITLES)) {\n  const group = rows.filter((r) => r.kind === kind);\n  if (!group.length) continue;\n  const lines = group.map((r) =>\n    \"  Email: \" + (r.email || \"not recorded\") + \"\\n  Plan: \" + (r.plan || \"unknown\") + \"\\n  Since: \" + when(r.since) +\n    \"\\n  Stripe session: \" + r.ref + \"\\n  \" + r.detail);\n  sections.push(TITLES[kind] + \" (\" + group.length + \")\\n\\n\" + lines.join(\"\\n\\n\") + \"\\n\\nWhat to do: \" + NEXT[kind]);\n}\nreturn [{ json: {\n  subject: \"[I2P orders] \" + rows.length + (rows.length === 1 ? \" order needs you\" : \" orders need you\"),\n  message: sections.join(\"\\n\\n----------------------------------------\\n\\n\") +\n    \"\\n\\nEach order is reported once per state. Nothing was sent to any customer and nothing was re-run.\",\n  session_ids: rows.map((r) => r.ref),\n} }];"
+      },
+      "id": "build-report",
+      "name": "Build Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "liz@ideatoplan.to",
+        "subject": "={{ $json.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.message }}",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "I2P Order Watchdog"
+        }
+      },
+      "id": "email-liz",
+      "name": "Email Liz the Report",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        -96
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "eKUvaAAgyww27rSu",
+          "name": "Gmail account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {},
+      "id": "reported",
+      "name": "Reported",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://yglmlnfsyzsvozxirlpo.supabase.co/rest/v1/rpc/i2p_unmark_alerted",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ { p_session_ids: $('Build Report').first().json.session_ids } }}",
+        "options": {}
+      },
+      "id": "undo-reported-marks",
+      "name": "Undo Reported Marks",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        0
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "oxQOdBDbGP7WmsX1",
+          "name": "Supabase account"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "errorMessage": "The order watchdog found orders that need the owner and could not email the report. The orders were unmarked and will be reported again on the next run."
+      },
+      "id": "report-not-sent",
+      "name": "Report Not Sent",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1344,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "nothing-to-report",
+      "name": "Nothing To Report",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        672,
+        96
+      ]
+    }
+  ],
+  "connections": {
+    "Every 30 Minutes": {
+      "main": [
+        [
+          {
+            "node": "Find Orders Needing Attention",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Orders Needing Attention": {
+      "main": [
+        [
+          {
+            "node": "Anything To Report?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anything To Report?": {
+      "main": [
+        [
+          {
+            "node": "Build Report",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Nothing To Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Report": {
+      "main": [
+        [
+          {
+            "node": "Email Liz the Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Liz the Report": {
+      "main": [
+        [
+          {
+            "node": "Reported",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Undo Reported Marks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Undo Reported Marks": {
+      "main": [
+        [
+          {
+            "node": "Report Not Sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Bangkok",
+    "errorWorkflow": "BFirlikXaAuti0bh"
+  }
+}

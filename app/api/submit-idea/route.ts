@@ -6,15 +6,12 @@ import { checkRateLimit, clientIp } from "../../../lib/rateLimit";
 import { parseClientReferenceId } from "../../../lib/stripe";
 import { mergeMatches } from "../../../lib/quiz";
 import { normalizeStage, normalizeAssetsInPlace } from "../../../lib/intakeState";
+import { planForAmount, submitPaidOrder } from "../../../lib/orders";
+import { orderDeps } from "../../../lib/ordersDeps";
 
 export const maxDuration = 180;
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
-
-const PLAN_BY_AMOUNT: Record<number, string> = {
-  2500: "Starter",
-  5000: "Growth",
-};
 
 const ALLOWED_FIELDS = [
   "fullName",
@@ -54,7 +51,7 @@ const MAX_BODY_LENGTH = 50000;
 
 export async function POST(req: NextRequest) {
   try {
-    // 0. Rate limit — checked before body is consumed
+    // 0. Rate limit, checked before the body is consumed
     const allowed = await checkRateLimit(`submit-idea:${clientIp(req)}`, 10, 3600);
     if (!allowed) {
       return NextResponse.json(
@@ -95,7 +92,7 @@ export async function POST(req: NextRequest) {
     } catch {
       notify(
         "FAILED submission - payment verification",
-        `Reason: Stripe session retrieval failed\nEmail: ${body?.email ?? "unknown"}`
+        `Reason: Stripe session retrieval failed\nEmail: ${body?.email ?? "unknown"}\nStripe session: ${sessionId}`
       );
       return NextResponse.json({ error: "Invalid payment reference" }, { status: 402 });
     }
@@ -103,33 +100,12 @@ export async function POST(req: NextRequest) {
     if (session.payment_status !== "paid") {
       notify(
         "FAILED submission - payment verification",
-        `Reason: payment_status is "${session.payment_status}"\nEmail: ${session.customer_details?.email ?? body?.email ?? "unknown"}`
+        `Reason: payment_status is "${session.payment_status}"\nEmail: ${session.customer_details?.email ?? body?.email ?? "unknown"}\nStripe session: ${session.id}`
       );
       return NextResponse.json({ error: "Payment not completed" }, { status: 402 });
     }
 
-    // 3. Atomically mark the session as redeemed — primary key rejects reuse
-    const { error: redemptionError } = await supabase
-      .from("stripe_redemptions")
-      .insert({
-        session_id: session.id,
-        site: "i2p",
-        email: session.customer_details?.email ?? null,
-      });
-
-    if (redemptionError) {
-      // 23505 = unique violation: this session was already used
-      if (redemptionError.code === "23505") {
-        return NextResponse.json(
-          { error: "This payment has already been used for a submission" },
-          { status: 409 }
-        );
-      }
-      console.error("Redemption insert error:", redemptionError);
-      return NextResponse.json({ error: "Submission failed" }, { status: 500 });
-    }
-
-    // 3b. Fetch sourceMatch from client_reference_id (server-side only, never from request body)
+    // 3. Fetch sourceMatch from client_reference_id (server-side only, never from the request body)
     let sourceMatch: Record<string, unknown> | null = null;
     const clientRefId = session.client_reference_id;
     if (clientRefId) {
@@ -164,8 +140,8 @@ export async function POST(req: NextRequest) {
       console.error('[submit-idea] No client_reference_id in Stripe session');
     }
 
-    // 4. Only now forward to the plan pipeline — allowlisted fields only
-    const verifiedPlanType = PLAN_BY_AMOUNT[session.amount_total ?? 0] ?? null;
+    // 4. Build what the plan pipeline receives: allowlisted fields only
+    const verifiedPlanType = planForAmount(session.amount_total);
 
     const allowlisted: Record<string, unknown> = {};
     for (const field of ALLOWED_FIELDS) {
@@ -179,40 +155,43 @@ export async function POST(req: NextRequest) {
     allowlisted.businessStage = normalizeStage(body.businessStage);
     allowlisted.assetsInPlace = normalizeAssetsInPlace(body.assetsInPlace);
 
-    const secret = process.env.N8N_WEBHOOK_SECRET;
-    if (!secret) {
-      console.warn("N8N_WEBHOOK_SECRET is not set — submit-idea webhook call will be unauthenticated");
-    }
-    const webhookHeaders: Record<string, string> = { "Content-Type": "application/json" };
-    if (secret) webhookHeaders["X-Webhook-Secret"] = secret;
-
     const payload: Record<string, unknown> = {
       ...allowlisted,
+      // The session ID the pipeline stores is the verified one, never the browser's copy of it.
+      stripeSessionId: session.id,
       verifiedPlanType,
       verifiedEmail: session.customer_details?.email ?? null,
     };
 
-    // Add sourceMatch if available (fetched server-side, never from request body)
+    // Add sourceMatch if available (fetched server-side, never from the request body)
     if (sourceMatch) {
       payload.sourceMatch = sourceMatch;
     }
 
-    const res = await fetch(process.env.N8N_I2P_WEBHOOK_URL!, {
-      method: "POST",
-      headers: webhookHeaders,
-      body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(175_000),
-    });
+    // 5. Save the answers on the order, then hand them to the pipeline. The database gate in the
+    //    pipeline decides whether a plan run starts, so the same payment can never run twice and a
+    //    retry is always safe. Each failure is reported to the owner from inside submitPaidOrder,
+    //    with the customer's email and the Stripe session.
+    const result = await submitPaidOrder(session, payload, orderDeps);
 
-    if (!res.ok) {
-      throw new Error(`n8n responded ${res.status}`);
+    if (result.outcome === "record_failed" || result.outcome === "forward_failed") {
+      return NextResponse.json(
+        { error: "Your submission was not received. Your payment is safe. Please try again." },
+        { status: result.outcome === "record_failed" ? 500 : 502 }
+      );
+    }
+
+    // The order is already being worked on, or already has a plan. Nothing new was started, and the
+    // customer is told which, so "received" is never shown for a run that did not start.
+    if (result.outcome === "in_progress" || result.outcome === "already_completed") {
+      return NextResponse.json({ ok: true, state: result.outcome });
     }
 
     notify(
       `New plan submission: ${verifiedPlanType ?? "unknown"}`,
-      `Name: ${body.fullName ?? "unknown"}\nEmail: ${session.customer_details?.email ?? body.email ?? "unknown"}\nIdea: ${String(body.businessIdea ?? "").slice(0, 400)}`
+      `Name: ${body.fullName ?? "unknown"}\nEmail: ${session.customer_details?.email ?? body.email ?? "unknown"}\nStripe session: ${session.id}\nIdea: ${String(body.businessIdea ?? "").slice(0, 400)}`
     );
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, state: "started" });
   } catch (err) {
     console.error("IdeaToPlan submission error:", err);
     notify(
