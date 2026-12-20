@@ -128,8 +128,8 @@ const INVESTIGATIONS: Investigation[] = [
         text: (
           <>
             The dashboard reported 35 clicks on my Instagram links and raised an alert that the
-            traffic was not reaching the website. If that were true, the content plan was failing. If
-            it was false, I was about to change a plan that was working.
+            traffic was not reaching the website. If the figure was right, the content plan was
+            failing. If it was wrong, acting on it would change a plan for no reason.
           </>
         ),
       },
@@ -218,7 +218,8 @@ const INVESTIGATIONS: Investigation[] = [
         evidence: "verified",
         text: (
           <>
-            The app was adding both accounts together; the API was not. Wherever a post has a linked
+            The sums point to the app adding both accounts together while the API reports Instagram
+            alone. So wherever a post has a linked
             copy, an Instagram figure shown on its own is labelled Instagram-only, with the combined
             views beside it. Only views are combined, and the total is called reported views, never
             unique viewers, because one person who sees both copies counts twice. Posts are linked only
