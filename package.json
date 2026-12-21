@@ -9,6 +9,7 @@
     "start": "next start"
   },
   "dependencies": {
+    "@fontsource-variable/outfit": "^5.3.1",
     "@fontsource-variable/sora": "^5.3.1",
     "@next/third-parties": "^16.3.1",
     "@supabase/supabase-js": "^2.110.4",

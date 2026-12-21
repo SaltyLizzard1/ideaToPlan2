@@ -1,0 +1,591 @@
+/* Exhibit hero: the approved concept, engineered. Local to this module. */
+
+.page {
+  --ink: #050b19;
+  --platinum: #e9edf3;
+  --soft: #b9c4d4;
+  --muted: #8393aa;
+  --cyan: #3cc8f5;
+  --champagne: #e8d3a3;
+  --champagne-deep: #c9a766;
+  --outfit: "Outfit Variable", "Outfit", var(--font-inter), system-ui, sans-serif;
+  background: var(--ink);
+  color: var(--soft);
+  font-family: var(--outfit);
+  overflow-x: clip;
+}
+
+/* ───── The scene ───── */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: max(660px, min(100svh, 60vw));
+}
+
+/* Lighting. Every layer is tinted with currentColor, and `color` follows the
+   selected application, so the whole environment shifts with it. */
+.lights {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  color: var(--accent, #2f8fff);
+  transition: color 1.4s ease;
+  background: linear-gradient(180deg, #040a18 0%, #061330 42%, #07112a 64%, #030812 100%);
+}
+.glowTopRight {
+  position: absolute;
+  right: -12%;
+  top: -22%;
+  width: 70%;
+  height: 80%;
+  background: radial-gradient(closest-side, currentColor, transparent);
+  opacity: 0.75;
+  filter: blur(30px);
+}
+.beam {
+  position: absolute;
+  left: 8%;
+  top: 30%;
+  width: 120%;
+  height: 34%;
+  transform: rotate(-17deg);
+  transform-origin: left center;
+  background: linear-gradient(90deg, transparent 0%, currentColor 55%, #bfefff 78%, currentColor 90%, transparent 100%);
+  opacity: 0.42;
+  filter: blur(46px);
+}
+.beamThin {
+  position: absolute;
+  left: 30%;
+  top: 33%;
+  width: 90%;
+  height: 3px;
+  transform: rotate(-17deg);
+  transform-origin: left center;
+  background: linear-gradient(90deg, transparent, #c9f2ff 60%, transparent);
+  opacity: 0.55;
+  filter: blur(1.5px);
+  box-shadow: 0 0 24px 6px currentColor;
+}
+.bloom {
+  position: absolute;
+  left: 22%;
+  top: 0;
+  width: 18%;
+  height: 100%;
+  background: radial-gradient(40% 60% at 50% 55%, currentColor, transparent 70%);
+  opacity: 0.22;
+  filter: blur(30px);
+}
+.floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 34%;
+  background:
+    radial-gradient(60% 80% at 46% 0%, color-mix(in srgb, currentColor 22%, transparent), transparent 70%),
+    linear-gradient(180deg, rgba(4, 10, 24, 0) 0%, rgba(3, 8, 18, 0.85) 55%, #02060d 100%);
+}
+.horizon {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 90% at 55% 45%, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+/* ───── Header ───── */
+.header {
+  position: absolute;
+  z-index: 30;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: clamp(72px, 9.5vh, 96px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 5.2vw;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--platinum);
+  text-decoration: none;
+}
+.mark {
+  width: clamp(40px, 3.8vw, 64px);
+  height: auto;
+}
+.word {
+  font-weight: 500;
+  font-size: clamp(1.3rem, 2vw, 2.05rem);
+  letter-spacing: -0.01em;
+  color: var(--platinum);
+}
+.nav {
+  display: none;
+  align-items: center;
+  gap: clamp(28px, 3.4vw, 58px);
+  font-size: clamp(0.95rem, 1.22vw, 1.3rem);
+}
+.nav a {
+  color: var(--platinum);
+  text-decoration: none;
+  opacity: 0.9;
+  transition: opacity 0.2s;
+}
+.nav a:hover {
+  opacity: 1;
+}
+.navRule {
+  width: 1px;
+  height: 28px;
+  background: rgba(233, 237, 243, 0.4);
+}
+.nav .talk {
+  color: var(--champagne);
+  font-weight: 500;
+}
+@media (min-width: 900px) {
+  .nav {
+    display: flex;
+  }
+}
+
+/* ───── Headline ───── */
+.intro {
+  position: absolute;
+  z-index: 20;
+  left: 5.2vw;
+  top: 13.5%;
+  pointer-events: none;
+}
+.headline {
+  margin: 0;
+  font-weight: 400;
+  font-size: clamp(2.6rem, 5.5vw, 6.2rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  color: var(--platinum);
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.35);
+}
+.headline span {
+  display: block;
+  background: linear-gradient(100deg, #f1e2bd 0%, var(--champagne) 40%, var(--champagne-deep) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.rule {
+  display: block;
+  width: clamp(48px, 5.2vw, 88px);
+  height: 2px;
+  margin-top: clamp(20px, 2.8vw, 44px);
+  background: linear-gradient(90deg, var(--champagne), var(--champagne-deep));
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+/* ───── Exhibition stage ───── */
+.stageRegion {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+}
+.swap {
+  animation: swap 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes swap {
+  from { opacity: 0; transform: translateY(10px); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+.stage {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  perspective: 1500px;
+  perspective-origin: 52% 44%;
+  touch-action: pan-y;
+  cursor: grab;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.stage:active {
+  cursor: grabbing;
+}
+.track {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.slide {
+  position: absolute;
+  left: var(--px);
+  top: var(--py);
+  width: var(--cw);
+  margin-left: calc(var(--cw) / -2);
+  margin-top: calc(var(--cw) * -0.33);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.slideBtn {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.window {
+  position: relative;
+  border-radius: clamp(10px, 1.1vw, 18px);
+  overflow: hidden;
+  background: linear-gradient(165deg, #0f2140, #081429 70%);
+  border: 1px solid rgba(140, 215, 255, 0.28);
+  box-shadow:
+    0 40px 80px -30px rgba(0, 0, 0, 0.9),
+    0 0 0 1px rgba(0, 0, 0, 0.5),
+    0 0 26px -4px var(--glow, rgba(60, 200, 245, 0.35)),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  -webkit-box-reflect: below 8px linear-gradient(to bottom, transparent 58%, rgba(255, 255, 255, 0.3));
+  transition: box-shadow 0.9s ease, border-color 0.9s ease;
+}
+.windowActive {
+  border-color: rgba(170, 230, 255, 0.65);
+  box-shadow:
+    0 50px 100px -30px rgba(0, 0, 0, 0.95),
+    0 0 0 1px rgba(0, 0, 0, 0.5),
+    0 0 90px 4px var(--glow, rgba(60, 200, 245, 0.55)),
+    18px 10px 60px -10px var(--glow, rgba(60, 200, 245, 0.55)),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+/* Lit lower edge, brightest on the featured window. */
+.edge {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: 0;
+  height: 2px;
+  z-index: 3;
+  background: linear-gradient(90deg, transparent, #bff0ff 30%, #ffffff 55%, #bff0ff 75%, transparent);
+  box-shadow: 0 0 16px 3px var(--glow, rgba(60, 200, 245, 0.7));
+  opacity: 0.35;
+  transition: opacity 0.9s ease;
+}
+.windowActive .edge {
+  opacity: 1;
+}
+.rim {
+  position: absolute;
+  top: 5%;
+  bottom: 5%;
+  right: 0;
+  width: 2px;
+  z-index: 3;
+  background: linear-gradient(180deg, transparent, #bff0ff 35%, #ffffff 60%, transparent);
+  box-shadow: 0 0 14px 3px var(--glow, rgba(60, 200, 245, 0.7));
+  opacity: 0.25;
+  transition: opacity 0.9s ease;
+}
+.windowActive .rim {
+  opacity: 0.95;
+}
+.sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.08) 0%, transparent 28%, transparent 70%, rgba(120, 210, 255, 0.06) 100%);
+}
+.shade {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: #030814;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: clamp(22px, 2.3vw, 38px);
+  padding: 0 clamp(10px, 1vw, 16px);
+  background: rgba(5, 12, 26, 0.8);
+  border-bottom: 1px solid rgba(140, 215, 255, 0.1);
+}
+.lights3 {
+  display: flex;
+  gap: clamp(4px, 0.4vw, 7px);
+}
+.lights3 i {
+  width: clamp(6px, 0.62vw, 11px);
+  height: clamp(6px, 0.62vw, 11px);
+  border-radius: 50%;
+}
+.lights3 i:nth-child(1) { background: #ff5f57; }
+.lights3 i:nth-child(2) { background: #febc2e; }
+.lights3 i:nth-child(3) { background: #28c840; }
+.address {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  font-size: clamp(8px, 0.72vw, 12px);
+  color: rgba(233, 237, 243, 0.45);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tag {
+  font-size: clamp(7px, 0.62vw, 10.5px);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--champagne);
+  white-space: nowrap;
+}
+.screen {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: #0a1426;
+}
+.screen > svg,
+.screen > video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.screen > svg {
+  filter: saturate(1.25) brightness(1.12);
+}
+.screen > video {
+  object-fit: cover;
+}
+.note {
+  position: absolute;
+  left: 1.2%;
+  bottom: 2%;
+  z-index: 1;
+  font-size: clamp(8px, 0.7vw, 11.5px);
+  color: rgba(233, 237, 243, 0.75);
+  background: rgba(4, 10, 22, 0.78);
+  border: 1px solid rgba(232, 211, 163, 0.5);
+  border-radius: 5px;
+  padding: 3px 7px;
+}
+.slide:not([data-active="true"]) :global(*) {
+  animation-play-state: paused !important;
+}
+
+/* ───── Featured title, CTA, controls ───── */
+.feature {
+  position: absolute;
+  z-index: 25;
+  right: 5.6vw;
+  bottom: 9%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(14px, 1.8vw, 26px);
+}
+.connector {
+  position: absolute;
+  left: calc(-1 * clamp(70px, 6.4vw, 110px));
+  top: calc(-1 * clamp(44px, 4.2vw, 72px));
+  width: clamp(70px, 6.4vw, 110px);
+  height: clamp(66px, 6.2vw, 104px);
+  overflow: visible;
+  pointer-events: none;
+}
+.title {
+  margin: 0;
+  font-weight: 400;
+  font-size: clamp(1.6rem, 2.4vw, 2.6rem);
+  letter-spacing: -0.02em;
+  color: var(--platinum);
+  white-space: nowrap;
+}
+.line {
+  margin: -8px 0 0;
+  font-size: clamp(0.85rem, 0.95vw, 1rem);
+  color: var(--soft);
+  max-width: 30ch;
+}
+.explore {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  padding: clamp(0.75rem, 1vw, 1.05rem) clamp(1.4rem, 2.6vw, 2.9rem);
+  border-radius: 14px;
+  border: 1.5px solid var(--champagne);
+  color: var(--platinum);
+  font-size: clamp(1rem, 1.45vw, 1.5rem);
+  font-weight: 400;
+  text-decoration: none;
+  background: rgba(5, 11, 25, 0.45);
+  box-shadow: 0 0 24px rgba(232, 211, 163, 0.12), inset 0 0 18px rgba(232, 211, 163, 0.06);
+  transition: background 0.2s, box-shadow 0.2s;
+}
+.explore:hover {
+  background: rgba(232, 211, 163, 0.1);
+  box-shadow: 0 0 34px rgba(232, 211, 163, 0.25);
+}
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ctrl {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(233, 237, 243, 0.2);
+  background: rgba(5, 11, 25, 0.5);
+  color: var(--platinum);
+  cursor: pointer;
+}
+.ctrl:hover {
+  border-color: rgba(60, 200, 245, 0.6);
+}
+.ticks {
+  display: flex;
+  gap: 6px;
+}
+.tick {
+  position: relative;
+  width: 26px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.tick::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 9px;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(233, 237, 243, 0.2);
+}
+.tickFill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 9px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--cyan);
+  transform-origin: left;
+}
+.explore:focus-visible,
+.ctrl:focus-visible,
+.tick:focus-visible,
+.stage:focus-visible,
+.nav a:focus-visible,
+.brand:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+.protoMark {
+  position: fixed;
+  left: 14px;
+  bottom: 14px;
+  z-index: 60;
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #050b19;
+  background: var(--champagne);
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+
+/* ───── Phones and small tablets: same scene, stacked ───── */
+@media (max-width: 899px) {
+  .stageRegion {
+    position: relative;
+    inset: auto;
+  }
+  .hero {
+    height: auto;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 72px;
+  }
+  .header {
+    position: relative;
+    padding: 0 20px;
+  }
+  .intro {
+    position: relative;
+    left: auto;
+    top: auto;
+    padding: 18px 20px 0;
+  }
+  .headline {
+    font-size: clamp(2.3rem, 10.4vw, 3.4rem);
+  }
+  .stage {
+    position: relative;
+    inset: auto;
+    height: 92vw;
+    margin-top: 6px;
+    perspective: 900px;
+  }
+  .feature {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    margin: 4px 20px 0;
+    min-width: 0;
+  }
+  .connector {
+    display: none;
+  }
+  .title {
+    white-space: normal;
+  }
+  .floor {
+    height: 40%;
+  }
+  /* The light arcs are drawn for a wide frame; on a tall one they cut across the text. */
+  .horizon,
+  .beamThin {
+    display: none;
+  }
+}
+
+/* Reduced motion: still lighting, no loops, no springs (handled in script). */
+@media (prefers-reduced-motion: reduce) {
+  .page :global(*),
+  .page :global(*)::before,
+  .page :global(*)::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

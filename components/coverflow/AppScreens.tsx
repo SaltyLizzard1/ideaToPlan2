@@ -6,13 +6,15 @@ import s from "./coverflow.module.css";
 // No real data, no figures, no screenshots. Each will be replaced by a real
 // screen recording (see apps.ts). All are 1280 x 800 (16:10).
 
-const ICE = "#82BDD8";
+const ICE = "#3CC8F5";
+const BLUE = "#2F6BFF";
+const VIOLET = "#8B7CFF";
 const GOLD = "#D4AF58";
 const PLAT = "#F4F5F7";
 const OK = "#5FBF8F";
-const BG = "#0D141F";
-const PANEL = "#131D2B";
-const FONT = "Sora Variable, Inter, system-ui, sans-serif";
+const BG = "#0A1426";
+const PANEL = "#0E1D35";
+const FONT = "Outfit Variable, Sora Variable, Inter, system-ui, sans-serif";
 
 type V = CSSProperties & Record<`--${string}`, string | number>;
 const d = (sec: number): V => ({ "--d": `${sec}s` });
@@ -39,97 +41,94 @@ function Panel({ x, y, w, h, title }: { x: number; y: number; w: number; h: numb
 /* ───────────── QYLAT Analytics ───────────── */
 
 export function AnalyticsScreen() {
-  const nav = ["Overview", "Platforms", "Formats", "Themes", "Funnel", "Growth", "Audience", "Posts"];
-  const rows = [0, 1, 2, 3, 4];
+  const nav = ["Overview", "Platforms", "Formats", "Themes", "Funnel", "Growth"];
+  const bars = Array.from({ length: 34 }, (_, i) => i);
+  const trend = [30, 46, 38, 58, 50, 70, 64, 84, 76, 98];
+  const hist = [18, 30, 22, 44, 36, 62, 50, 80, 58, 70, 40, 52];
   return (
     <svg viewBox="0 0 1280 800" role="img" aria-label="Placeholder illustration of a reporting dashboard">
       <defs>
         <linearGradient id="anA" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={ICE} stopOpacity="0.35" />
+          <stop offset="0" stopColor={ICE} stopOpacity="0.38" />
           <stop offset="1" stopColor={ICE} stopOpacity="0" />
         </linearGradient>
-        <linearGradient id="anThumb" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#3B5674" />
-          <stop offset="1" stopColor="#1A2738" />
+        <linearGradient id="anBar" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={ICE} />
+          <stop offset="1" stopColor={BLUE} stopOpacity="0.6" />
+        </linearGradient>
+        <linearGradient id="anNav" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor={ICE} stopOpacity="0.55" />
+          <stop offset="1" stopColor={ICE} stopOpacity="0.15" />
         </linearGradient>
       </defs>
       <rect width="1280" height="800" fill={BG} />
       {/* sidebar */}
-      <rect width="220" height="800" fill="#0A1019" />
-      <rect x="28" y="30" width="30" height="30" rx="8" fill={ICE} opacity="0.9" />
-      <Txt x={70} y={51} size={15} o={0.9} w={600}>Analytics</Txt>
+      <rect width="250" height="800" fill="#081224" />
+      {[0, 1, 2].map((b) => (
+        <rect key={b} x={34 + b * 9} y={62 - b * 9} width="6" height={14 + b * 9} rx="1.5" fill={ICE} />
+      ))}
+      <Txt x={72} y={52} size={22} o={0.95} w={600}>QYLAT</Txt>
+      <Txt x={72} y={74} size={16} o={0.75}>Analytics</Txt>
       {nav.map((n, i) => (
         <g key={n}>
-          {i === 0 && <rect x="16" y={94 + i * 44} width="188" height="36" rx="9" fill={ICE} opacity="0.12" />}
-          <rect x="32" y={106 + i * 44} width="12" height="12" rx="3" fill={i === 0 ? ICE : PLAT} opacity={i === 0 ? 0.9 : 0.25} />
-          <Txt x={56} y={117 + i * 44} size={13.5} o={i === 0 ? 0.95 : 0.5}>{n}</Txt>
+          {i === 0 && <rect x="18" y={112} width="214" height="46" rx="10" fill="url(#anNav)" stroke={ICE} strokeOpacity="0.5" />}
+          <rect x="38" y={127 + i * 58} width="16" height="16" rx="4" fill="none" stroke={i === 0 ? PLAT : PLAT} strokeOpacity={i === 0 ? 0.95 : 0.55} strokeWidth="1.8" />
+          <Txt x={68} y={141 + i * 58} size={16} o={i === 0 ? 0.98 : 0.68}>{n}</Txt>
         </g>
       ))}
       {/* top bar */}
-      <Txt x={252} y={58} size={24} o={0.95} w={600}>Overview</Txt>
-      <rect x="840" y="34" width="118" height="34" rx="17" fill={PLAT} opacity="0.05" stroke={PLAT} strokeOpacity="0.1" />
-      <Txt x={858} y={56} size={12.5} o={0.6}>Last 30 days</Txt>
-      <rect x="972" y="34" width="118" height="34" rx="17" fill={PLAT} opacity="0.05" stroke={PLAT} strokeOpacity="0.1" />
-      <Txt x={990} y={56} size={12.5} o={0.6}>All platforms</Txt>
-      <circle className={s.pulse} cx="1118" cy="51" r="5" fill={OK} />
-      <Txt x={1130} y={56} size={12.5} o={0.6}>Synced</Txt>
-      {/* metric tiles: labels only, values are skeletons */}
-      {["Views", "Reach", "Human clicks", "Sessions"].map((label, i) => (
-        <g key={label}>
-          <Panel x={252 + i * 248} y={92} w={232} h={104} />
-          <Txt x={272 + i * 248} y={124} size={12.5} o={0.55}>{label}</Txt>
-          <rect className={s.growX} style={d(0.3 + i * 0.15)} x={272 + i * 248} y={140} width={96 + ((i * 29) % 40)} height="22" rx="5" fill={i === 2 ? ICE : PLAT} opacity={i === 2 ? 0.75 : 0.5} />
-          <Sk x={272 + i * 248} y={172} w={70} h={6} o={0.14} />
-        </g>
-      ))}
+      <Txt x={284} y={72} size={30} o={0.95} w={500}>Overview</Txt>
+      <rect x="840" y="40" width="300" height="42" rx="21" fill="#0E1D35" stroke={PLAT} strokeOpacity="0.12" />
+      <circle cx="866" cy="61" r="7" fill="none" stroke={PLAT} strokeOpacity="0.6" strokeWidth="1.8" />
+      <Txt x={884} y={66} size={14} o={0.5}>Search analytics…</Txt>
+      <circle className={s.pulse} cx="1170" cy="61" r="5" fill={OK} />
+      <circle cx="1228" cy="61" r="18" fill="#1A2B48" stroke={PLAT} strokeOpacity="0.25" />
       {/* main chart */}
-      <Panel x={252} y={214} w={640} h={330} title="Views over time" />
+      <Panel x={284} y={110} w={640} h={330} />
       {[0, 1, 2, 3].map((i) => (
-        <line key={i} x1="272" x2="872" y1={300 + i * 56} y2={300 + i * 56} stroke={PLAT} strokeOpacity="0.05" />
+        <line key={i} x1="304" x2="904" y1={160 + i * 60} y2={160 + i * 60} stroke={PLAT} strokeOpacity="0.05" />
       ))}
-      <path className={s.fadeLate} d="M272 470 C 330 460, 360 420, 410 430 S 500 380, 560 392 S 660 330, 720 340 S 820 280, 872 270 L872 524 L272 524 Z" fill="url(#anA)" />
-      <path className={s.draw} pathLength={1} d="M272 470 C 330 460, 360 420, 410 430 S 500 380, 560 392 S 660 330, 720 340 S 820 280, 872 270" fill="none" stroke={ICE} strokeWidth="3" strokeLinecap="round" />
-      <path className={s.draw} pathLength={1} style={{ animationDelay: "0.4s" }} d="M272 500 C 340 496, 380 480, 430 482 S 530 450, 590 456 S 690 420, 760 424 S 840 400, 872 396" fill="none" stroke={GOLD} strokeWidth="2" strokeDasharray="1" strokeLinecap="round" opacity="0.8" />
-      {/* platform split */}
-      <Panel x={910} y={214} w={322} h={330} title="By platform" />
+      {bars.map((i) => {
+        const h = 18 + ((i * 37) % 46) + i * 0.9;
+        return <rect key={i} className={s.growY} style={d(0.2 + i * 0.03)} x={310 + i * 17.5} y={420 - h} width="11" height={h} rx="2" fill="url(#anBar)" opacity="0.75" />;
+      })}
+      <path className={s.fadeLate} d="M304 380 C 360 360, 380 330, 430 338 S 520 280, 570 300 S 660 240, 720 262 S 820 170, 904 150 L904 420 L304 420 Z" fill="url(#anA)" />
+      <path className={s.draw} pathLength={1} d="M304 380 C 360 360, 380 330, 430 338 S 520 280, 570 300 S 660 240, 720 262 S 820 170, 904 150" fill="none" stroke={ICE} strokeWidth="3.5" strokeLinecap="round" />
+      <path className={s.draw} pathLength={1} style={{ animationDelay: "0.4s" }} d="M304 396 C 370 380, 420 368, 470 372 S 560 330, 620 344 S 720 300, 790 310 S 870 270, 904 262" fill="none" stroke={BLUE} strokeWidth="2.2" strokeLinecap="round" opacity="0.9" />
+      {/* platform donut */}
+      <Panel x={940} y={110} w={300} h={330} />
       {[
         { c: ICE, len: 0.42, off: 0 },
-        { c: GOLD, len: 0.27, off: 0.42 },
-        { c: "#5E86A8", len: 0.19, off: 0.69 },
-        { c: "#9AA7B8", len: 0.12, off: 0.88 },
+        { c: BLUE, len: 0.27, off: 0.42 },
+        { c: VIOLET, len: 0.19, off: 0.69 },
+        { c: "#6FE3F5", len: 0.12, off: 0.88 },
       ].map((a, i) => (
-        <circle
-          key={i}
-          cx="1071"
-          cy="384"
-          r="78"
-          fill="none"
-          stroke={a.c}
-          strokeWidth="20"
-          pathLength={1}
-          strokeDasharray={`${a.len - 0.012} ${1 - a.len + 0.012}`}
-          strokeDashoffset={-a.off}
-          transform="rotate(-90 1071 384)"
-          className={s.appear}
-          style={d(0.6 + i * 0.2)}
-        />
+        <circle key={i} cx="1050" cy="250" r="62" fill="none" stroke={a.c} strokeWidth="28" pathLength={1} strokeDasharray={`${a.len - 0.01} ${1 - a.len + 0.01}`} strokeDashoffset={-a.off} transform="rotate(-90 1050 250)" className={s.appear} style={d(0.5 + i * 0.2)} />
       ))}
       {["Instagram", "Facebook", "YouTube", "Website"].map((p, i) => (
         <g key={p}>
-          <rect x={932 + (i % 2) * 150} y={492 + Math.floor(i / 2) * 24} width="10" height="10" rx="2" fill={[ICE, GOLD, "#5E86A8", "#9AA7B8"][i]} />
-          <Txt x={950 + (i % 2) * 150} y={501 + Math.floor(i / 2) * 24} size={12} o={0.6}>{p}</Txt>
+          <circle cx={1138} cy={204 + i * 30} r="5" fill={[ICE, BLUE, VIOLET, "#6FE3F5"][i]} />
+          <Txt x={1150} y={209 + i * 30} size={13} o={0.7}>{p}</Txt>
         </g>
       ))}
-      {/* top content */}
-      <Panel x={252} y={562} w={980} h={210} title="Top content" />
-      {rows.slice(0, 4).map((i) => (
-        <g key={i} className={s.appear} style={d(1 + i * 0.25)}>
-          <rect x="272" y={612 + i * 38} width="44" height="30" rx="5" fill="url(#anThumb)" />
-          <Sk x={332} y={618 + i * 38} w={220 - i * 18} h={8} o={0.32} />
-          <Sk x={332} y={632 + i * 38} w={90} h={6} o={0.14} />
-          <rect x="640" y={622 + i * 38} width="420" height="8" rx="4" fill={PLAT} opacity="0.06" />
-          <rect className={s.growX} style={d(1.2 + i * 0.25)} x="640" y={622 + i * 38} width={380 - i * 70} height="8" rx="4" fill={i === 0 ? GOLD : ICE} opacity="0.8" />
+      <Sk x={960} y={360} w={260} h={8} o={0.1} />
+      <Sk x={960} y={380} w={180} h={8} o={0.08} />
+      {/* lower panels */}
+      <Panel x={284} y={458} w={300} h={312} title="Trends" />
+      {trend.map((h, i) => (
+        <rect key={i} className={s.growY} style={d(0.8 + i * 0.08)} x={308 + i * 26} y={740 - h * 2.1} width="16" height={h * 2.1} rx="3" fill="url(#anBar)" />
+      ))}
+      <Panel x={600} y={458} w={324} h={312} title="Breakdown" />
+      {[0.88, 0.66, 0.74, 0.5, 0.38].map((w, i) => (
+        <g key={i}>
+          <rect x="620" y={516 + i * 44} width="32" height="12" rx="4" fill={PLAT} opacity="0.15" />
+          <rect x="664" y={516 + i * 44} width="236" height="12" rx="6" fill={PLAT} opacity="0.06" />
+          <rect className={s.growX} style={d(1 + i * 0.12)} x="664" y={516 + i * 44} width={236 * w} height="12" rx="6" fill={i % 2 ? VIOLET : ICE} opacity="0.9" />
         </g>
+      ))}
+      <Panel x={940} y={458} w={300} h={312} title="Distribution" />
+      {hist.map((h, i) => (
+        <rect key={i} className={s.growY} style={d(1.1 + i * 0.06)} x={962 + i * 22} y={740 - h * 2.4} width="13" height={h * 2.4} rx="2" fill={i % 3 === 0 ? VIOLET : ICE} opacity="0.85" />
       ))}
     </svg>
   );
@@ -203,13 +202,13 @@ export function PlanningScreen() {
 /* ───────────── n8n workflow ───────────── */
 
 const NODES = [
-  { id: "hook", label: "Webhook", sub: "Order received", x: 70, y: 330, c: "#E28B5F" },
-  { id: "pay", label: "Verify payment", sub: "Stripe", x: 290, y: 330, c: "#7A73E8" },
+  { id: "hook", label: "Webhook", sub: "Order received", x: 70, y: 330, c: VIOLET },
+  { id: "pay", label: "Verify payment", sub: "Stripe", x: 290, y: 330, c: BLUE },
   { id: "research", label: "Research", sub: "Web search", x: 510, y: 200, c: ICE },
   { id: "draft", label: "Draft plan", sub: "Claude API", x: 510, y: 460, c: GOLD },
   { id: "review", label: "Review", sub: "Checks", x: 730, y: 330, c: OK },
-  { id: "pdf", label: "Render PDF", sub: "Document", x: 950, y: 230, c: "#C7CDD6" },
-  { id: "mail", label: "Send email", sub: "Gmail", x: 950, y: 430, c: "#E06666" },
+  { id: "pdf", label: "Render PDF", sub: "Document", x: 950, y: 230, c: "#6FE3F5" },
+  { id: "mail", label: "Send email", sub: "Gmail", x: 950, y: 430, c: GOLD },
 ];
 const EDGES: [string, string, number][] = [
   ["hook", "pay", 0.6],
@@ -233,7 +232,7 @@ export function N8nScreen() {
           <circle cx="1" cy="1" r="1" fill={PLAT} opacity="0.08" />
         </pattern>
       </defs>
-      <rect width="1280" height="800" fill="#0B111A" />
+      <rect width="1280" height="800" fill="#081224" />
       <rect width="1280" height="800" fill="url(#nGrid)" />
       {/* toolbar */}
       <rect width="1280" height="64" fill="#0A0F17" />
@@ -264,7 +263,8 @@ export function N8nScreen() {
       {/* nodes */}
       {NODES.map((n) => (
         <g key={n.id}>
-          <rect x={n.x} y={n.y} width={NW} height={NH} rx="12" fill="#152031" stroke={PLAT} strokeOpacity="0.14" />
+          <rect x={n.x} y={n.y} width={NW} height={NH} rx="12" fill="#0E1D35" stroke={n.c} strokeOpacity="0.7" strokeWidth="1.5" />
+          <rect x={n.x - 4} y={n.y - 4} width={NW + 8} height={NH + 8} rx="15" fill="none" stroke={n.c} strokeOpacity="0.18" strokeWidth="6" />
           <rect className={s.nodeRun} style={d(NODE_DELAY[n.id])} x={n.x} y={n.y} width={NW} height={NH} rx="12" fill="none" stroke={OK} strokeWidth="2" />
           <rect x={n.x + 14} y={n.y + 18} width="38" height="38" rx="9" fill={n.c} opacity="0.2" />
           <rect x={n.x + 25} y={n.y + 29} width="16" height="16" rx="4" fill={n.c} />
@@ -307,12 +307,12 @@ export function MediaScreen() {
           <stop offset="1" stopColor="#2B3550" />
         </linearGradient>
         <linearGradient id="mdClipA" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#3D6A8A" />
-          <stop offset="1" stopColor="#2A4C66" />
+          <stop offset="0" stopColor="#6C5CF0" />
+          <stop offset="1" stopColor="#4B3FC0" />
         </linearGradient>
         <linearGradient id="mdClipB" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#8A6A3D" />
-          <stop offset="1" stopColor="#6A4F2A" />
+          <stop offset="0" stopColor="#2E7BFF" />
+          <stop offset="1" stopColor="#2459C4" />
         </linearGradient>
         <clipPath id="mdFrame">
           <rect x="470" y="40" width="270" height="420" rx="14" />
@@ -379,7 +379,7 @@ export function MediaScreen() {
       <rect className={s.growX} style={d(0.2)} x="362" y="634" width="200" height="8" rx="4" fill={PLAT} opacity="0.55" />
       {bars.map((i) => {
         const h = 6 + ((i * 53) % 34);
-        return <rect key={i} x={120 + i * 12.3} y={712 - h / 2} width="6" height={h} rx="3" fill={ICE} opacity="0.5" />;
+        return <rect key={i} x={120 + i * 12.3} y={712 - h / 2} width="6" height={h} rx="3" fill="#3DDC8F" opacity="0.75" />;
       })}
       <g className={s.playhead} style={{ "--travel": "1100px" } as V}>
         <line x1="120" x2="120" y1="506" y2="760" stroke={GOLD} strokeWidth="2" />
