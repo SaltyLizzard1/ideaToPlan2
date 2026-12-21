@@ -24,6 +24,10 @@ export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
 
+  // The homepage prototype (/prototype/...) draws its own header. Hooks above
+  // stay unconditional; only the render is skipped.
+  if (pathname?.startsWith("/prototype")) return null;
+
   return (
     <header
       className="sticky top-0 z-50 h-[var(--header-h)]"
