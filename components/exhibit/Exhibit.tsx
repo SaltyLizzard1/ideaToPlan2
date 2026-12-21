@@ -4,15 +4,18 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import Link from "next/link";
 import { animate, motion, useMotionValue, useMotionValueEvent, useTransform, type AnimationPlaybackControls, type MotionValue } from "motion/react";
 import s from "./exhibit.module.css";
-import { APPS as ALL_APPS, DWELL_MS, type AppId, type FeaturedApp } from "@/components/coverflow/apps";
+import { APPS as ALL_APPS, type AppId, type FeaturedApp } from "@/components/coverflow/apps";
 import { AnalyticsScreen, MediaScreen, N8nScreen, PlanningScreen, QylatSiteScreen } from "@/components/coverflow/AppScreens";
 import { inquiryMailto } from "@/lib/inquiry";
 
-// The approved concept as a working scene. Interaction mechanics are the
-// coverflow's (one spring-driven `position`, wrapped ring, autoplay, drag,
-// keys, controls); only the presentation differs: windows travel along a
-// rising diagonal from lower left to upper right, and the lighting takes the
-// selected application's colour.
+// The approved concept as a working scene.
+//
+// One continuous value, `position`, places every window on the exhibition
+// path. Autoplay drives it along a choreographed curve: during the hold the
+// whole arrangement drifts slowly along the diagonal while the front window's
+// demonstration plays, then the windows travel one place along the path
+// together. Lighting, edge glow and the connector line are all computed from
+// the same value every frame, so they move with the windows, not after them.
 
 const PLACEHOLDER: Record<AppId, ReactNode> = {
   analytics: <AnalyticsScreen />,
@@ -22,7 +25,11 @@ const PLACEHOLDER: Record<AppId, ReactNode> = {
   qylat: <QylatSiteScreen />,
 };
 
-/** Environment tint per application: all within the concept's electric blues. */
+/** Ring order as in the concept: workflow studio left of analytics, media to its right. */
+const ORDER: AppId[] = ["analytics", "media", "qylat", "planning", "n8n"];
+const APPS: FeaturedApp[] = ORDER.map((id) => ALL_APPS.find((a) => a.id === id)!);
+
+/** Environment tint per application, all within the concept's electric blues. */
 const ACCENT: Record<AppId, { light: string; glow: string }> = {
   analytics: { light: "#2F8FFF", glow: "rgba(60, 200, 245, 0.6)" },
   planning: { light: "#3D62FF", glow: "rgba(110, 140, 255, 0.6)" },
@@ -31,21 +38,45 @@ const ACCENT: Record<AppId, { light: string; glow: string }> = {
   qylat: { light: "#2B7FE0", glow: "rgba(232, 211, 163, 0.5)" },
 };
 
-/** Ring order as in the concept: workflow studio left of analytics, media to its right. */
-const ORDER: AppId[] = ["analytics", "media", "qylat", "planning", "n8n"];
-const APPS: FeaturedApp[] = ORDER.map((id) => ALL_APPS.find((a) => a.id === id)!);
+/* ───── Choreography ───── */
+/** Front window holds while its demonstration plays. */
+const HOLD_MS = 7600;
+/** Then every window travels one place along the path. */
+const MOVE_MS = 2600;
+const CYCLE_MS = HOLD_MS + MOVE_MS;
+/** Half the drift during a hold, in places along the path. */
+const DRIFT = 0.065;
+/** Discrete navigation (buttons, keys, ticks) uses the same travel feel. */
+const NAV_TWEEN = { duration: 1.5, ease: [0.65, 0, 0.35, 1] as const };
+const FLING_SPRING = { type: "spring", stiffness: 70, damping: 19, mass: 1.1 } as const;
+
+/**
+ * Position within one autoplay cycle, u in [0, 1): a slow, constant drift from
+ * -DRIFT to +DRIFT, then a Hermite curve to 1 - DRIFT whose end slopes match
+ * the drift, so there is never a stop or a jerk between hold and travel.
+ */
+function cycleCurve(u: number): number {
+  const h = HOLD_MS / CYCLE_MS;
+  if (u < h) return -DRIFT + (2 * DRIFT * u) / h;
+  const w = (u - h) / (1 - h);
+  const m = ((2 * DRIFT) / h) * (1 - h);
+  const w2 = w * w;
+  const w3 = w2 * w;
+  return (2 * w3 - 3 * w2 + 1) * DRIFT + (w3 - 2 * w2 + w) * m + (-2 * w3 + 3 * w2) * (1 - DRIFT) + (w3 - w2) * m;
+}
 
 const N = APPS.length;
 const mod = (v: number, n: number) => ((v % n) + n) % n;
 const wrap = (o: number) => mod(o + N / 2, N) - N / 2;
+const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
-/* The exhibition path: each property is given at offsets -2..2 from the front
-   and interpolated in between. Lengths are fractions of the stage width. */
+/* The exhibition path: each property at offsets -2..2 from the front,
+   interpolated in between. Lengths are fractions of the stage width. */
 type Path = {
   px: number; py: number; cw: number;
   x: number[]; y: number[]; z: number[]; ry: number[]; rx: number[]; rz: number[]; sc: number[]; op: number[]; shade: number[];
 };
-const DESKTOP: Omit<Path, "px" | "py" | "cw"> & { px: number; py: number; cw: number } = {
+const DESKTOP: Path = {
   px: 0.505, py: 0.565, cw: 0.44,
   x: [-0.88, -0.42, 0, 0.43, 0.82],
   y: [0.15, 0.08, 0, -0.11, -0.2],
@@ -57,7 +88,7 @@ const DESKTOP: Omit<Path, "px" | "py" | "cw"> & { px: number; py: number; cw: nu
   op: [0, 1, 1, 1, 0],
   shade: [0.55, 0.04, 0, 0.04, 0.55],
 };
-const MOBILE: typeof DESKTOP = {
+const MOBILE: Path = {
   px: 0.5, py: 0.5, cw: 0.8,
   x: [-1.3, -0.66, 0, 0.64, 1.3],
   y: [0.14, 0.08, 0, -0.08, -0.14],
@@ -77,11 +108,33 @@ function sample(arr: number[], o: number) {
   return arr[i] + (arr[i + 1] - arr[i]) * t;
 }
 
-type Geo = { w: number; path: typeof DESKTOP; mobile: boolean };
+function mixHex(a: string, b: string, t: number) {
+  const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
+  const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
+  return `rgb(${pa.map((v, i) => Math.round(v + (pb[i] - v) * t)).join(", ")})`;
+}
 
-const SPRING = { type: "spring", stiffness: 70, damping: 19, mass: 1.1 } as const;
+type Geo = { w: number; path: Path; mobile: boolean };
 
-function Slide({ app, index, position, geo, active, onSelect }: { app: FeaturedApp; index: number; position: MotionValue<number>; geo: React.RefObject<Geo>; active: boolean; onSelect: (i: number) => void }) {
+/* ───────────── One window ───────────── */
+
+function Slide({
+  app,
+  index,
+  position,
+  geo,
+  active,
+  onSelect,
+  cornerRef,
+}: {
+  app: FeaturedApp;
+  index: number;
+  position: MotionValue<number>;
+  geo: React.RefObject<Geo>;
+  active: boolean;
+  onSelect: (i: number) => void;
+  cornerRef: (el: HTMLSpanElement | null) => void;
+}) {
   const offset = useTransform(position, (p) => wrap(index - p));
   const transform = useTransform(offset, (o) => {
     const { w, path } = geo.current;
@@ -94,6 +147,8 @@ function Slide({ app, index, position, geo, active, onSelect }: { app: FeaturedA
   const zIndex = useTransform(offset, (o) => Math.round(100 - Math.abs(o) * 10 - (o > 0 ? 3 : 0)));
   const shade = useTransform(offset, (o) => sample(geo.current.path.shade, o));
   const visibility = useTransform(offset, (o) => (Math.abs(o) >= 2 ? "hidden" : "visible"));
+  // Illumination follows the window's distance from the front, continuously.
+  const lit = useTransform(offset, (o) => 0.22 + 0.78 * clamp01(1 - Math.abs(o) * 1.15));
 
   const videoRef = useRef<HTMLVideoElement>(null);
   useEffect(() => {
@@ -113,7 +168,7 @@ function Slide({ app, index, position, geo, active, onSelect }: { app: FeaturedA
       aria-label={`${index + 1} of ${N}: ${app.name}`}
       aria-hidden={!active}
     >
-      <div className={`${s.window} ${active ? s.windowActive : ""}`}>
+      <div className={s.window}>
         <div className={s.bar}>
           <span className={s.lights3} aria-hidden="true">
             <i />
@@ -135,16 +190,24 @@ function Slide({ app, index, position, geo, active, onSelect }: { app: FeaturedA
         </div>
         <span className={s.sheen} aria-hidden="true" />
         <motion.span className={s.shade} style={{ opacity: shade }} aria-hidden="true" />
-        <span className={s.edge} aria-hidden="true" />
-        <span className={s.rim} aria-hidden="true" />
+        <motion.span className={s.edge} style={{ opacity: lit }} aria-hidden="true" />
+        <motion.span className={s.rim} style={{ opacity: lit }} aria-hidden="true" />
       </div>
+      <motion.span className={s.halo} style={{ opacity: lit }} aria-hidden="true" />
+      {/* Where the connector line starts: low on the window's right edge, wherever it is on screen. */}
+      <span ref={cornerRef} className={s.corner} aria-hidden="true" />
       {!active && <button type="button" className={s.slideBtn} tabIndex={-1} aria-hidden="true" onClick={() => onSelect(index)} />}
     </motion.div>
   );
 }
 
+/* ───────────── The exhibition ───────────── */
+
 export default function Exhibit() {
+  const regionRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const corners = useRef<(HTMLSpanElement | null)[]>([]);
   const position = useMotionValue(0);
   const progress = useMotionValue(0);
   const geo = useRef<Geo>({ w: 1440, path: DESKTOP, mobile: false });
@@ -159,7 +222,20 @@ export default function Exhibit() {
   const target = useRef(0);
   const dragging = useRef(false);
   const dragged = useRef(false);
-  const elapsed = useRef(0);
+
+  // Connector line, drawn from the front window's corner to the title.
+  const lineD = useMotionValue("M0 0");
+  const lineX = useMotionValue(0);
+  const lineY = useMotionValue(0);
+  const lineOpacity = useMotionValue(0);
+
+  // Lighting tint, blended between neighbouring applications as they travel.
+  const ambient = useTransform(position, (p) => {
+    const f = Math.floor(p);
+    const t = p - f;
+    const e = t * t * (3 - 2 * t);
+    return mixHex(ACCENT[APPS[mod(f, N)].id].light, ACCENT[APPS[mod(f + 1, N)].id].light, e);
+  });
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -172,6 +248,37 @@ export default function Exhibit() {
     return () => mq.removeEventListener("change", update);
   }, []);
 
+  const updateConnector = useCallback(() => {
+    const region = regionRef.current;
+    const title = titleRef.current;
+    if (!region || !title || geo.current.mobile) {
+      lineOpacity.set(0);
+      return;
+    }
+    const p = position.get();
+    const corner = corners.current[mod(Math.round(p), N)];
+    if (!corner) return;
+    const R = region.getBoundingClientRect();
+    const c = corner.getBoundingClientRect();
+    const t = title.getBoundingClientRect();
+    const x1 = c.left - R.left;
+    const y1 = c.top - R.top;
+    const x2 = t.left - R.left - 14;
+    const y2 = t.top - R.top + t.height * 0.55;
+    // Diagonal down from the corner, then level into the title.
+    const kx = Math.max(x1 + 10, Math.min(x2 - 36, x1 + (y2 - y1)));
+    if (x2 - kx < 12 || y2 <= y1) {
+      lineOpacity.set(0);
+      return;
+    }
+    lineD.set(`M${x1.toFixed(1)} ${y1.toFixed(1)} L${kx.toFixed(1)} ${y2.toFixed(1)} H${x2.toFixed(1)}`);
+    lineX.set(x1);
+    lineY.set(y1);
+    // Visible only while a window is in front; it fades out as the windows travel.
+    const away = Math.abs(p - Math.round(p));
+    lineOpacity.set(clamp01(1 - (away - DRIFT - 0.01) / 0.1));
+  }, [lineD, lineOpacity, lineX, lineY, position]);
+
   useLayoutEffect(() => {
     const el = stageRef.current;
     if (!el) return;
@@ -180,83 +287,119 @@ export default function Exhibit() {
       const h = el.clientHeight;
       const mobile = w < 900;
       const path = mobile ? MOBILE : DESKTOP;
+      // On frames narrower than the concept's 16:9, ease the front window left
+      // so its corner stays clear of the title.
+      const shift = mobile ? 0 : Math.max(0, Math.min(0.035, (1.78 - w / h) * 0.18));
       geo.current = { w, path, mobile };
-      setLayout({ px: path.px * w, py: path.py * h, cw: path.cw * w });
+      setLayout({ px: (path.px - shift) * w, py: path.py * h, cw: path.cw * w });
       position.set(position.get());
+      requestAnimationFrame(updateConnector);
     };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [position]);
+  }, [position, updateConnector]);
 
   useMotionValueEvent(position, "change", (v) => {
     const i = mod(Math.round(v), N);
     setActive((prev) => (prev === i ? prev : i));
+    updateConnector();
   });
 
+  // The title re-renders when the front window changes; re-aim the line at it.
   useEffect(() => {
-    elapsed.current = 0;
-    progress.set(0);
-  }, [active, progress]);
+    const r = requestAnimationFrame(updateConnector);
+    return () => cancelAnimationFrame(r);
+  }, [active, updateConnector]);
 
+  /* ───── Discrete navigation ───── */
   const goTo = useCallback(
-    (to: number) => {
+    (to: number, how: "tween" | "spring" = "tween") => {
       anim.current?.stop();
       target.current = to;
       if (reduced) {
         position.set(to);
         return;
       }
-      anim.current = animate(position, to, SPRING);
+      anim.current = animate(position, to, how === "tween" ? NAV_TWEEN : FLING_SPRING);
     },
     [position, reduced]
   );
   const step = useCallback((by: number) => goTo(target.current + by), [goTo]);
-  const select = useCallback(
-    (i: number) => {
-      const cur = target.current;
-      goTo(cur + Math.round(wrap(i - mod(cur, N))));
-    },
-    [goTo]
-  );
+  const select = useCallback((i: number) => goTo(target.current + Math.round(wrap(i - mod(target.current, N)))), [goTo]);
   const say = (i: number) => `${APPS[mod(i, N)].name}, ${mod(i, N) + 1} of ${N}`;
-  const manual = useCallback((fn: () => void, label?: string) => {
-    setPlaying(false);
-    fn();
-    if (label) setAnnounce(label);
-  }, []);
+  const manual = useCallback(
+    (fn: () => void, label?: string) => {
+      setPlaying(false);
+      if (!anim.current) target.current = Math.round(position.get());
+      fn();
+      if (label) setAnnounce(label);
+    },
+    [position]
+  );
 
+  /* ───── Autoplay choreography ───── */
   useEffect(() => {
-    if (!playing || hovered || focused) return;
+    if (!playing || hovered || focused || reduced) {
+      // Paused: settle on the nearest window without a jump.
+      if (!dragging.current && !anim.current) {
+        const r = Math.round(position.get());
+        target.current = r;
+        if (Math.abs(position.get() - r) > 0.001) {
+          anim.current = reduced ? null : animate(position, r, { duration: 0.9, ease: [0.33, 0, 0.2, 1] });
+          if (reduced) position.set(r);
+        }
+      }
+      return;
+    }
+    anim.current?.stop();
+    anim.current = null;
+    // Join the curve at the point in the hold that matches where the windows
+    // already are, so playback never starts by moving backwards.
+    const from = position.get();
+    let base = Math.round(from);
+    let t = clamp01((from - base + DRIFT) / (2 * DRIFT)) * HOLD_MS;
+    const blendMs = 900;
+    let blendT = 0;
     let raf = 0;
     let last = performance.now();
     const loop = (now: number) => {
-      const dt = now - last;
+      // Real elapsed time, so slow devices keep the same timing; the cap only
+      // absorbs a long stall, such as returning to a background tab.
+      const dt = Math.min(250, now - last);
       last = now;
       if (!document.hidden && !dragging.current) {
-        elapsed.current += dt;
-        progress.set(Math.min(1, elapsed.current / DWELL_MS));
-        if (elapsed.current >= DWELL_MS) {
-          elapsed.current = 0;
-          step(1);
+        t += dt;
+        if (t >= CYCLE_MS) {
+          t -= CYCLE_MS;
+          base += 1;
         }
+        let p = base + cycleCurve(t / CYCLE_MS);
+        if (blendT < blendMs) {
+          blendT += dt;
+          const k = clamp01(blendT / blendMs);
+          const e = k * k * (3 - 2 * k);
+          p = from + (p - from) * e;
+        }
+        target.current = base;
+        position.set(p);
+        progress.set(clamp01(t / HOLD_MS));
       }
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [playing, hovered, focused, progress, step]);
+  }, [playing, hovered, focused, reduced, position, progress]);
 
   const app = APPS[active];
-  const accent = ACCENT[app.id];
   const stageVars = (layout
     ? { "--px": `${layout.px}px`, "--py": `${layout.py}px`, "--cw": `${layout.cw}px` }
-    : { "--px": "50.5%", "--py": "58.5%", "--cw": "46.5vw" }) as CSSProperties;
+    : { "--px": "50.5%", "--py": "56.5%", "--cw": "44vw" }) as CSSProperties;
 
   return (
     <>
-      <div className={s.lights} style={{ "--accent": accent.light } as CSSProperties} aria-hidden="true">
+      <motion.div className={s.lights} style={{ color: ambient }} aria-hidden="true">
         <div className={s.glowTopRight} />
         <div className={s.bloom} />
         <div className={s.beam} />
@@ -281,9 +424,10 @@ export default function Exhibit() {
           <ellipse cx="300" cy="900" rx="200" ry="22" fill="currentColor" opacity="0.3" filter="url(#hzBlur)" />
         </svg>
         <div className={s.vignette} />
-      </div>
+      </motion.div>
 
       <div
+        ref={regionRef}
         className={s.stageRegion}
         role="region"
         aria-roledescription="carousel"
@@ -312,6 +456,7 @@ export default function Exhibit() {
           }}
           onPanStart={() => {
             anim.current?.stop();
+            anim.current = null;
             dragging.current = true;
             dragged.current = true;
             setPlaying(false);
@@ -325,7 +470,7 @@ export default function Exhibit() {
             dragging.current = false;
             const v = info.velocity.x * 0.85 - info.velocity.y * 0.5;
             const fling = -v / (geo.current.w * 0.9);
-            goTo(Math.round(position.get() + Math.max(-2, Math.min(2, fling))));
+            goTo(Math.round(position.get() + Math.max(-2, Math.min(2, fling))), "spring");
             setTimeout(() => (dragged.current = false), 0);
           }}
         >
@@ -338,6 +483,9 @@ export default function Exhibit() {
                 position={position}
                 geo={geo}
                 active={i === active}
+                cornerRef={(el) => {
+                  corners.current[i] = el;
+                }}
                 onSelect={(idx) => {
                   if (dragged.current) return;
                   manual(() => select(idx), say(idx));
@@ -347,12 +495,13 @@ export default function Exhibit() {
           </div>
         </motion.div>
 
+        <svg className={s.connectorLayer} aria-hidden="true">
+          <motion.path d={lineD} style={{ opacity: lineOpacity }} fill="none" stroke="#e8d3a3" strokeWidth="1.4" />
+          <motion.circle cx={lineX} cy={lineY} r="2.8" style={{ opacity: lineOpacity }} fill="#e8d3a3" />
+        </svg>
+
         <div className={s.feature}>
-          <svg className={s.connector} viewBox="0 0 110 104" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M2 2 L 52 72 H 108" fill="none" stroke="#e8d3a3" strokeWidth="1.4" vectorEffect="non-scaling-stroke" opacity="0.85" />
-            <circle cx="2" cy="2" r="2.5" fill="#e8d3a3" />
-          </svg>
-          <h2 key={app.id} className={`${s.title} ${s.swap}`}>
+          <h2 ref={titleRef} key={app.id} className={`${s.title} ${s.swap}`}>
             {app.name}
           </h2>
           {app.caseStudy ? (

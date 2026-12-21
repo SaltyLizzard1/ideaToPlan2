@@ -30,8 +30,7 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  color: var(--accent, #2f8fff);
-  transition: color 1.4s ease;
+  color: #2f8fff; /* replaced every frame by the blended tint of the windows in front */
   background: linear-gradient(180deg, #040a18 0%, #061330 42%, #07112a 64%, #030812 100%);
 }
 .glowTopRight {
@@ -266,16 +265,36 @@
     0 0 26px -4px var(--glow, rgba(60, 200, 245, 0.35)),
     inset 0 1px 0 rgba(255, 255, 255, 0.12);
   -webkit-box-reflect: below 8px linear-gradient(to bottom, transparent 58%, rgba(255, 255, 255, 0.3));
-  transition: box-shadow 0.9s ease, border-color 0.9s ease;
 }
-.windowActive {
-  border-color: rgba(170, 230, 255, 0.65);
+/* Illumination around a window. Its opacity is driven every frame from the
+   window's distance to the front, so it brightens as the window arrives. */
+.halo {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: clamp(10px, 1.1vw, 18px);
+  border: 1px solid rgba(170, 230, 255, 0.6);
   box-shadow:
-    0 50px 100px -30px rgba(0, 0, 0, 0.95),
-    0 0 0 1px rgba(0, 0, 0, 0.5),
     0 0 90px 4px var(--glow, rgba(60, 200, 245, 0.55)),
-    18px 10px 60px -10px var(--glow, rgba(60, 200, 245, 0.55)),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    18px 10px 60px -10px var(--glow, rgba(60, 200, 245, 0.55));
+}
+.corner {
+  position: absolute;
+  right: 0;
+  top: 74%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.connectorLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 24;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
 }
 /* Lit lower edge, brightest on the featured window. */
 .edge {
@@ -287,11 +306,6 @@
   z-index: 3;
   background: linear-gradient(90deg, transparent, #bff0ff 30%, #ffffff 55%, #bff0ff 75%, transparent);
   box-shadow: 0 0 16px 3px var(--glow, rgba(60, 200, 245, 0.7));
-  opacity: 0.35;
-  transition: opacity 0.9s ease;
-}
-.windowActive .edge {
-  opacity: 1;
 }
 .rim {
   position: absolute;
@@ -302,11 +316,6 @@
   z-index: 3;
   background: linear-gradient(180deg, transparent, #bff0ff 35%, #ffffff 60%, transparent);
   box-shadow: 0 0 14px 3px var(--glow, rgba(60, 200, 245, 0.7));
-  opacity: 0.25;
-  transition: opacity 0.9s ease;
-}
-.windowActive .rim {
-  opacity: 0.95;
 }
 .sheen {
   position: absolute;
@@ -400,20 +409,11 @@
   position: absolute;
   z-index: 25;
   right: 5.6vw;
-  bottom: 9%;
+  bottom: 7%;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: clamp(14px, 1.8vw, 26px);
-}
-.connector {
-  position: absolute;
-  left: calc(-1 * clamp(70px, 6.4vw, 110px));
-  top: calc(-1 * clamp(44px, 4.2vw, 72px));
-  width: clamp(70px, 6.4vw, 110px);
-  height: clamp(66px, 6.2vw, 104px);
-  overflow: visible;
-  pointer-events: none;
 }
 .title {
   margin: 0;
@@ -564,7 +564,7 @@
     margin: 4px 20px 0;
     min-width: 0;
   }
-  .connector {
+  .connectorLayer {
     display: none;
   }
   .title {
