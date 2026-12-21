@@ -1,0 +1,616 @@
+/* Coverflow hero prototype. Local to this module; globals.css is untouched. */
+
+.page {
+  --midnight: #0b1018;
+  --navy: #101a29;
+  --graphite: #192433;
+  --ice: #82bdd8;
+  --ice-hi: #b9e2f4;
+  --gold: #d4af58;
+  --platinum: #f4f5f7;
+  --soft: #c9d1dc;
+  --muted: #8794a5;
+  --sora: "Sora Variable", "Sora", var(--font-inter), system-ui, sans-serif;
+
+  background: var(--midnight);
+  color: var(--soft);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  overflow-x: clip;
+  min-height: 100svh;
+}
+
+/* ───── Header ───── */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: 72px;
+  background: rgba(11, 16, 24, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(244, 245, 247, 0.06);
+}
+.topbarInner {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.logo {
+  display: block;
+  width: clamp(130px, 13vw, 170px);
+  transform: translateY(-6%);
+}
+.nav {
+  display: none;
+  gap: 34px;
+  font-size: 0.875rem;
+}
+.nav a {
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.nav a:hover {
+  color: var(--platinum);
+}
+@media (min-width: 1024px) {
+  .nav {
+    display: flex;
+  }
+}
+.protoMark {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 60;
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #0b1018;
+  background: var(--gold);
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+
+/* ───── Hero ───── */
+.hero {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(28px, 3.6vw, 48px) 0 clamp(40px, 5vw, 72px);
+}
+.glow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(42% 38% at 50% 62%, rgba(130, 189, 216, 0.16), transparent 72%),
+    radial-gradient(70% 40% at 50% 0%, rgba(25, 36, 51, 0.9), transparent 75%),
+    linear-gradient(to bottom, var(--midnight), var(--navy) 55%, var(--midnight));
+}
+.floor {
+  position: absolute;
+  left: 50%;
+  bottom: 120px;
+  width: min(1200px, 96vw);
+  height: 140px;
+  transform: translateX(-50%);
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(130, 189, 216, 0.14), transparent 70%);
+  filter: blur(8px);
+}
+
+.intro {
+  text-align: center;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+.headline {
+  margin: 0;
+  font-family: var(--sora);
+  font-weight: 600;
+  font-size: clamp(2.1rem, 4.3vw, 3.8rem);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  color: var(--platinum);
+}
+.headline span {
+  display: block;
+  background: linear-gradient(95deg, var(--ice-hi), var(--ice) 55%, #5e9fbe);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.tags {
+  margin: 20px 0 0;
+  font-family: var(--sora);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.tags i {
+  font-style: normal;
+  color: var(--gold);
+  margin: 0 0.35em;
+}
+.ctas {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}
+.cta,
+.ctaGhost {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  padding: 0.8rem 1.5rem;
+  font-family: var(--sora);
+  font-weight: 600;
+  font-size: 0.92rem;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+.cta {
+  color: #07121b;
+  background: linear-gradient(100deg, var(--ice-hi), var(--ice));
+  box-shadow: 0 10px 34px rgba(130, 189, 216, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+.cta:hover {
+  transform: translateY(-2px);
+}
+.ctaGhost {
+  color: var(--platinum);
+  border: 1px solid rgba(244, 245, 247, 0.18);
+  background: rgba(244, 245, 247, 0.03);
+}
+.ctaGhost:hover {
+  background: rgba(244, 245, 247, 0.08);
+}
+.cta:focus-visible,
+.ctaGhost:focus-visible,
+.ctrl:focus-visible,
+.tick:focus-visible,
+.caseLink:focus-visible,
+.stage:focus-visible {
+  outline: 2px solid var(--ice);
+  outline-offset: 3px;
+}
+
+/* ───── Coverflow ───── */
+.carousel {
+  position: relative;
+  margin-top: clamp(24px, 3vw, 36px);
+}
+.stage {
+  position: relative;
+  width: 100%;
+  height: var(--stage-h);
+  perspective: 1700px;
+  perspective-origin: 50% 42%;
+  touch-action: pan-y;
+  cursor: grab;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.stage:active {
+  cursor: grabbing;
+}
+.track {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.slide {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--card-w);
+  margin-left: calc(var(--card-w) / -2);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.slideBtn {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.window {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(165deg, #1a2637, #0d141f);
+  border: 1px solid rgba(244, 245, 247, 0.1);
+  box-shadow:
+    0 40px 90px -20px rgba(0, 0, 0, 0.75),
+    0 0 0 1px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+.activeWindow {
+  box-shadow:
+    0 50px 110px -24px rgba(0, 0, 0, 0.8),
+    0 0 0 1px rgba(130, 189, 216, 0.28),
+    0 0 70px -10px rgba(130, 189, 216, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+.shade {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(7, 11, 17, 0.55), rgba(7, 11, 17, 0.75));
+}
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 38px;
+  padding: 0 14px;
+  background: rgba(8, 12, 19, 0.7);
+  border-bottom: 1px solid rgba(244, 245, 247, 0.06);
+}
+.dots {
+  display: flex;
+  gap: 6px;
+}
+.dots i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(244, 245, 247, 0.16);
+}
+.address {
+  flex: 1;
+  min-width: 0;
+  max-width: 420px;
+  margin: 0 auto;
+  height: 22px;
+  line-height: 22px;
+  border-radius: 6px;
+  background: rgba(244, 245, 247, 0.05);
+  color: rgba(244, 245, 247, 0.5);
+  font-size: 11.5px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.placeholderTag {
+  font-family: var(--sora);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+  white-space: nowrap;
+}
+.screen {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: #0d141f;
+}
+.screen > svg,
+.screen > video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.screen > video {
+  object-fit: cover;
+}
+.placeholderNote {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  z-index: 1;
+  font-size: 11px;
+  color: rgba(244, 245, 247, 0.72);
+  background: rgba(8, 12, 19, 0.72);
+  border: 1px solid rgba(212, 175, 88, 0.45);
+  border-radius: 6px;
+  padding: 4px 8px;
+  backdrop-filter: blur(6px);
+}
+.reflection {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 100%;
+  height: 46px;
+  margin-top: 10px;
+  border-radius: 50%;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(0, 0, 0, 0.55), transparent 70%);
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+/* Illustrations only animate in the window in front. */
+.slide:not([data-active="true"]) :global(*) {
+  animation-play-state: paused !important;
+}
+
+/* ───── Caption and controls ───── */
+.caption {
+  display: grid;
+  grid-template-columns: 1fr;
+  justify-items: center;
+  gap: 18px;
+  margin-top: 8px;
+  padding: 0 20px;
+  text-align: center;
+}
+.appName {
+  margin: 0;
+  font-family: var(--sora);
+  font-weight: 600;
+  font-size: clamp(1.2rem, 2vw, 1.55rem);
+  letter-spacing: -0.02em;
+  color: var(--platinum);
+}
+.appLine {
+  margin: 6px 0 0;
+  color: var(--soft);
+  font-size: 0.98rem;
+}
+.caseLink {
+  display: inline-flex;
+  gap: 6px;
+  margin-top: 10px;
+  font-family: var(--sora);
+  font-weight: 600;
+  font-size: 0.86rem;
+  color: var(--ice);
+  text-decoration: none;
+}
+.caseLink:hover {
+  color: var(--ice-hi);
+}
+.casePending {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.ctrl {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(244, 245, 247, 0.16);
+  background: rgba(244, 245, 247, 0.04);
+  color: var(--platinum);
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+.ctrl:hover {
+  background: rgba(130, 189, 216, 0.12);
+  border-color: rgba(130, 189, 216, 0.5);
+}
+.ticks {
+  display: flex;
+  gap: 8px;
+}
+.tick {
+  position: relative;
+  width: 34px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.tick::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 10px;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(244, 245, 247, 0.18);
+}
+.tickFill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 10px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--gold);
+  transform-origin: left;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ───── Illustration animations (12 s loops unless noted) ───── */
+.draw {
+  stroke-dasharray: 1;
+  animation: draw 12s cubic-bezier(0.55, 0, 0.3, 1) infinite;
+}
+@keyframes draw {
+  0%, 3% { stroke-dashoffset: 1; }
+  32%, 92% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+.fadeLate {
+  animation: fadeLate 12s ease infinite;
+}
+@keyframes fadeLate {
+  0%, 22% { opacity: 0; }
+  36%, 92% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.growX {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: growX 12s cubic-bezier(0.3, 0.7, 0.2, 1) infinite backwards;
+  animation-delay: var(--d, 0s);
+}
+@keyframes growX {
+  0% { transform: scaleX(0); }
+  8%, 90% { transform: scaleX(1); }
+  100% { transform: scaleX(1); opacity: 0.2; }
+}
+.growY {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: growY 12s cubic-bezier(0.3, 0.7, 0.2, 1) infinite backwards;
+  animation-delay: var(--d, 0s);
+}
+@keyframes growY {
+  0% { transform: scaleY(0); }
+  8%, 90% { transform: scaleY(1); }
+  100% { transform: scaleY(1); opacity: 0.2; }
+}
+.appear {
+  animation: appear 12s ease infinite backwards;
+  animation-delay: var(--d, 0s);
+}
+@keyframes appear {
+  0% { opacity: 0; transform: translateY(6px); }
+  4%, 88% { opacity: 1; transform: none; }
+  96%, 100% { opacity: 0; }
+}
+.pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+.spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spin 1.1s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+/* n8n: a node lights when the execution reaches it. */
+.nodeRun {
+  opacity: 0;
+  animation: nodeRun 12s ease infinite backwards;
+  animation-delay: var(--d, 0s);
+}
+@keyframes nodeRun {
+  0% { opacity: 0; }
+  3%, 86% { opacity: 1; }
+  94%, 100% { opacity: 0; }
+}
+.edgeRun {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: edgeRun 12s linear infinite backwards;
+  animation-delay: var(--d, 0s);
+}
+@keyframes edgeRun {
+  0% { stroke-dashoffset: 1; }
+  6%, 86% { stroke-dashoffset: 0; }
+  94%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+.playhead {
+  animation: playhead 12s linear infinite;
+}
+@keyframes playhead {
+  from { transform: translateX(0); }
+  to { transform: translateX(var(--travel, 800px)); }
+}
+.hiLine {
+  animation: hiLine 12s steps(1, end) infinite backwards;
+  animation-delay: var(--d, 0s);
+  opacity: 0;
+}
+@keyframes hiLine {
+  0% { opacity: 0; }
+  1.5%, 15.5% { opacity: 1; }
+  17%, 100% { opacity: 0; }
+}
+.select {
+  animation: select 12s ease infinite backwards;
+  animation-delay: var(--d, 0s);
+  opacity: 0;
+}
+@keyframes select {
+  0%, 30% { opacity: 0; }
+  34%, 88% { opacity: 1; }
+  94%, 100% { opacity: 0; }
+}
+
+@media (max-width: 767px) {
+  .bar {
+    height: 28px;
+    gap: 8px;
+  }
+  .dots i {
+    width: 7px;
+    height: 7px;
+  }
+  .address {
+    font-size: 9.5px;
+    height: 18px;
+    line-height: 18px;
+  }
+  .placeholderTag {
+    display: none;
+  }
+  .placeholderNote {
+    font-size: 9.5px;
+    left: 8px;
+    bottom: 8px;
+  }
+  .tick {
+    width: 26px;
+  }
+}
+
+/* Reduced motion: no loops, finished frames, no autoplay (handled in script). */
+@media (prefers-reduced-motion: reduce) {
+  .page :global(*),
+  .page :global(*)::before,
+  .page :global(*)::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .nodeRun,
+  .select {
+    opacity: 1;
+  }
+  .hiLine {
+    opacity: 0;
+  }
+  .edgeRun {
+    stroke-dashoffset: 0;
+  }
+}
