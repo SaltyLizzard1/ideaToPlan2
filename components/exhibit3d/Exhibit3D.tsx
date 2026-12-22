@@ -67,8 +67,6 @@ const smooth = (a: number, b: number, x: number) => {
 };
 /** Rises after the display has arrived, holds, and is fully back in the screen before the move. */
 const breakoutEnvelope = (ph: number) => (ph >= 1 ? 0 : smooth(0.07, 0.25, ph) * (1 - smooth(0.8, 0.95, ph)));
-/** While lifted, the display turns slowly to show the depth, then turns back. */
-const holdYaw = (ph: number) => (ph >= 1 ? 0 : -15 * Math.sin(Math.PI * Math.max(0, Math.min(1, (ph - 0.2) / 0.62))));
 
 const N = APPS.length;
 const mod = (v: number, n: number) => ((v % n) + n) % n;
@@ -128,6 +126,7 @@ function Slide({
   yaw,
   pitch,
   bo,
+  boActive,
   geo,
   active,
   onSelect,
@@ -139,6 +138,7 @@ function Slide({
   yaw: MotionValue<number>;
   pitch: MotionValue<number>;
   bo: MotionValue<number>;
+  boActive: boolean;
   geo: React.RefObject<Geo>;
   active: boolean;
   onSelect: (i: number) => void;
@@ -247,6 +247,7 @@ function Slide({
             </div>
             {screenBox && (
               <div
+                data-bo-active={boActive ? "true" : "false"}
                 style={{ position: "absolute", left: screenBox.left, top: screenBox.top, width: screenBox.width, aspectRatio: "16 / 10", transformStyle: "preserve-3d", "--u": screenBox.width / 1280 } as CSSProperties}
               >
                 <AnalyticsBreakout />
@@ -295,6 +296,7 @@ export default function Exhibit3D() {
   const [reduced, setReduced] = useState(false);
   const [lite, setLite] = useState(false);
   const [announce, setAnnounce] = useState("");
+  const [boActive, setBoActive] = useState(false);
   const anim = useRef<AnimationPlaybackControls | null>(null);
   const target = useRef(0);
   const dragging = useRef(false);
@@ -423,8 +425,8 @@ export default function Exhibit3D() {
   );
 
   /* ───── One frame loop: autoplay, breakout and tilt ───── */
-  const live = useRef({ playing, hovered, focused, reduced, lite });
-  live.current = { playing, hovered, focused, reduced, lite };
+  const live = useRef({ playing, hovered, focused, reduced, lite, boActive });
+  live.current = { playing, hovered, focused, reduced, lite, boActive };
 
   useEffect(() => {
     let raf = 0;
@@ -496,7 +498,6 @@ export default function Exhibit3D() {
       if (frontApp === PHYSICAL && capable) {
         if (auto.on && ph >= 0) {
           boTarget = breakoutEnvelope(ph);
-          yawTarget = holdYaw(ph);
         } else {
           const settled = !dragging.current && !anim.current && Math.abs(p - target.current) < 0.01;
           boTarget = settled && !pending.current ? 1 : 0;
@@ -509,6 +510,9 @@ export default function Exhibit3D() {
       }
       if (auto.on) bo.set(boTarget);
       else bo.set(bo.get() + (boTarget - bo.get()) * (1 - Math.exp(-dt / (boTarget > bo.get() ? 420 : 200))));
+      // Toggle the pulse animation on the line graph when the breakout is active.
+      const nowActive = bo.get() > 0.3;
+      if (nowActive !== live.current.boActive) setBoActive(nowActive);
       const k = 1 - Math.exp(-dt / 320);
       yaw.set(auto.on && !L.hovered ? yawTarget : yaw.get() + (yawTarget - yaw.get()) * k);
       pitch.set(pitch.get() + (pitchTarget - pitch.get()) * k);
@@ -626,6 +630,7 @@ export default function Exhibit3D() {
                 yaw={yaw}
                 pitch={pitch}
                 bo={bo}
+                boActive={boActive}
                 geo={geo}
                 active={i === active}
                 cornerRef={(el) => {
