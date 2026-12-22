@@ -78,7 +78,6 @@
   width: var(--D);
   transform-origin: right center;
   transform: rotateY(-90deg);
-  /* lit when the left edge turns toward the viewer and the blue light */
   --light: clamp(0, calc((var(--ry, 0) - 4) / 28), 0.9);
 }
 .faceRight {
@@ -149,26 +148,36 @@
 }
 
 /* A column: anchored at its exact chart position, extruding straight out of
-   the screen (translateZ only). No translation or rotation of the bar itself. */
+   the screen (translateZ only). The base face sits flush at z=0, the cap
+   pushes out to --dz, and side faces connect them. */
 .col {
   position: absolute;
   transform-style: preserve-3d;
 }
-/* Side faces fold out perpendicular to the screen surface. */
+
+/* Base face: sits flush with the screen surface at z=0.
+   This is what the visitor sees when the bar is flat. */
+.colBase {
+  position: absolute;
+  inset: 0;
+  border-radius: 1.5px;
+  background: linear-gradient(180deg, #3cc8f5, #2f6bff 80%);
+}
+
+/* Side faces fold out from the base toward the viewer. */
 .colLeft,
 .colRight,
 .colTop {
   position: absolute;
   backface-visibility: visible;
-  opacity: min(1, calc(var(--bk, 0) * 5));
+  opacity: min(1, calc(var(--bk, 0) * 6));
 }
 .colLeft,
 .colRight {
   top: 0;
   height: 100%;
   width: var(--dz);
-  background: linear-gradient(90deg, rgba(47, 107, 255, 0.55), rgba(60, 200, 245, 0.9));
-  box-shadow: inset 0 0 0 1px rgba(170, 235, 255, 0.35);
+  background: linear-gradient(90deg, #2868d8, #3ba8e8);
 }
 .colLeft {
   left: 0;
@@ -179,7 +188,7 @@
   left: 100%;
   transform-origin: left center;
   transform: rotateY(90deg) scaleX(var(--bk, 0));
-  background: linear-gradient(90deg, rgba(30, 60, 160, 0.6), rgba(47, 107, 255, 0.85));
+  background: linear-gradient(90deg, #1e3ca0, #2f6bff);
 }
 .colTop {
   left: 0;
@@ -188,17 +197,18 @@
   height: var(--dz);
   transform-origin: center top;
   transform: rotateX(90deg) scaleY(var(--bk, 0));
-  background: linear-gradient(180deg, rgba(60, 200, 245, 0.5), rgba(190, 240, 255, 0.95));
+  background: linear-gradient(180deg, #4ad4ff, #b0ecff);
 }
-/* Cap face: the top of the extruded bar, pushed out by translateZ. */
+
+/* Cap face: the top of the extruded bar, pushed out by translateZ.
+   Matches the base gradient so the bar reads as one solid piece. */
 .colCap {
   position: absolute;
   inset: 0;
-  border-radius: 1px;
-  background: linear-gradient(180deg, #dff7ff, #3cc8f5 35%, #2f6bff);
-  box-shadow: 0 0 10px 1px rgba(60, 200, 245, 0.8);
+  border-radius: 1.5px;
+  background: linear-gradient(180deg, #3cc8f5, #2f6bff 80%);
   transform: translateZ(calc(var(--bk, 0) * var(--dz)));
-  opacity: min(1, calc(var(--bk, 0) * 5));
+  opacity: min(1, calc(var(--bk, 0) * 6));
 }
 
 /* ───── Pulse along the stationary line graph ───── */
@@ -224,9 +234,6 @@
   animation: none;
 }
 
-/* When --bo > 0.3 the pulse starts its travel.
-   We use a class toggled from JS rather than a CSS expression
-   because the animation keyword needs a named keyframe. */
 @keyframes pulseSweep {
   0% {
     transform: translateX(-600px) translateY(200px);

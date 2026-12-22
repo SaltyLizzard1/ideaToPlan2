@@ -9,14 +9,14 @@ import {
 
 // The QYLAT Analytics breakout: the overview chart's bars extrude
 // perpendicular to the screen surface while the display is in the foreground.
-// Every element stays anchored to its exact original chart position in the
-// display's local coordinate system.
+// Every bar has a base face flush with the screen (z=0) and a cap that pushes
+// out toward the viewer, connected by side faces. This anchors each bar to its
+// exact original chart position so they appear to grow FROM the screen, not
+// float above it.
 //
-// Driven entirely by two CSS variables set on an ancestor every frame:
-//   --bo  breakout amount, 0 (flat in the screen) to 1 (fully extruded)
+// Driven by two CSS variables set on an ancestor every frame:
+//   --bo  breakout amount, 0 (flat) to 1 (fully extruded)
 //   --u   pixels per screen unit (screen width / 1280)
-// The donut, secondary charts and line graph remain stationary. The line
-// receives a subtle illuminated pulse travelling along it.
 
 type V = CSSProperties & Record<`--${string}`, string | number>;
 
@@ -43,11 +43,11 @@ export default function AnalyticsBreakout() {
       />
 
       {/* Bars extrude straight out of the screen (translateZ only).
-          Each bar is anchored at its exact SVG chart position, with
-          a staggered wave from left to right. */}
+          Base face at z=0, cap face at z=dz, side faces connecting them.
+          Staggered wave from left to right. */}
       {COLUMNS.map((i, k) => {
         const b = analyticsBar(i);
-        const depth = (30 + b.h * 1.2).toFixed(1);
+        const depth = (25 + b.h * 1.0).toFixed(1);
         const style: V = {
           left: X(b.x),
           top: Y(ANALYTICS_BAR_BASE - b.h),
@@ -58,6 +58,7 @@ export default function AnalyticsBreakout() {
         };
         return (
           <div key={i} className={d.col} style={style}>
+            <span className={d.colBase} />
             <span className={d.colLeft} />
             <span className={d.colRight} />
             <span className={d.colTop} />
