@@ -1,0 +1,257 @@
+/* Physical display and 3D breakout, layered on the approved exhibit styles.
+   Everything here sits inside the slide's preserve-3d chain. Nothing in that
+   chain may set overflow, opacity below 1, filters or reflections on a
+   container, because any of those flattens the 3D children; such effects are
+   applied only to leaf elements. */
+
+/* ───── Physical display: a laptop lid without its keyboard ───── */
+.device {
+  position: relative;
+  transform-style: preserve-3d;
+  /* lid thickness */
+  --D: calc(var(--cw) * 0.017);
+}
+.lid {
+  position: relative;
+  transform-style: preserve-3d;
+}
+/* Aluminium housing: a thin brushed-metal rim with a precise bevel. */
+.housing {
+  position: relative;
+  padding: 0.45%;
+  border-radius: clamp(12px, 1.25vw, 22px);
+  background:
+    linear-gradient(135deg, #e6eaf0 0%, #9aa4b3 14%, #4d5666 46%, #7c8696 72%, #dfe4eb 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.4),
+    inset 0 -1px 0 1px rgba(0, 0, 0, 0.35),
+    0 40px 80px -30px rgba(0, 0, 0, 0.9);
+  -webkit-box-reflect: below 8px linear-gradient(to bottom, transparent 60%, rgba(255, 255, 255, 0.26));
+  backface-visibility: hidden;
+}
+/* Restrained black bezel, slightly deeper at the top for the camera. */
+.bezel {
+  position: relative;
+  padding: 2.1% 1.2% 1.45%;
+  border-radius: clamp(9px, 1vw, 18px);
+  background: linear-gradient(180deg, #07090e, #030508);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+    inset 0 3px 8px rgba(0, 0, 0, 0.85);
+}
+.camera {
+  position: absolute;
+  top: 1.45%;
+  left: 50%;
+  width: 0.55%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  background: radial-gradient(circle at 35% 35%, #4b6288 0%, #121a28 45%, #04060a 70%);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+/* The application window sits flush in the bezel: no own frame or reflection. */
+.lid .screenWindow {
+  border-radius: 3px;
+  border-color: rgba(255, 255, 255, 0.04);
+  box-shadow: none;
+  -webkit-box-reflect: none;
+}
+
+/* Thickness: four side faces and a back, extending behind the screen. */
+.face {
+  position: absolute;
+  backface-visibility: hidden;
+  background: linear-gradient(90deg, #8a93a2, #d9dee6 45%, #6c7584);
+}
+.face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(150, 225, 255, 0), rgba(160, 230, 255, 0.8));
+  opacity: var(--light, 0);
+}
+.faceLeft {
+  right: 100%;
+  top: 0.8%;
+  bottom: 0.8%;
+  width: var(--D);
+  transform-origin: right center;
+  transform: rotateY(-90deg);
+  /* lit when the left edge turns toward the viewer and the blue light */
+  --light: clamp(0, calc((var(--ry, 0) - 4) / 28), 0.9);
+}
+.faceRight {
+  left: 100%;
+  top: 0.8%;
+  bottom: 0.8%;
+  width: var(--D);
+  transform-origin: left center;
+  transform: rotateY(90deg);
+  --light: clamp(0, calc((6 - var(--ry, 0)) / 16), 0.9);
+}
+.faceTop {
+  bottom: 100%;
+  left: 0.8%;
+  right: 0.8%;
+  height: var(--D);
+  transform-origin: center bottom;
+  transform: rotateX(90deg);
+  background: linear-gradient(180deg, #6c7584, #e2e6ec 55%, #8a93a2);
+  --light: 0.55;
+}
+.faceTop::after,
+.faceBottom::after {
+  background: linear-gradient(180deg, rgba(160, 230, 255, 0.8), rgba(150, 225, 255, 0));
+}
+.faceBottom {
+  top: 100%;
+  left: 0.8%;
+  right: 0.8%;
+  height: var(--D);
+  transform-origin: center top;
+  transform: rotateX(-90deg);
+  background: linear-gradient(180deg, #4a5262, #8a93a2 50%, #3b4250);
+  --light: 0.15;
+}
+/* Back of the lid: matte bead-blasted aluminium with the mark. */
+.back {
+  position: absolute;
+  inset: 0;
+  border-radius: clamp(12px, 1.25vw, 22px);
+  transform: translateZ(calc(-1 * var(--D))) rotateY(180deg);
+  backface-visibility: hidden;
+  background:
+    radial-gradient(60% 50% at 30% 25%, rgba(255, 255, 255, 0.18), transparent 70%),
+    linear-gradient(160deg, #a7b0bd, #6f7887 55%, #8d96a4);
+  display: grid;
+  place-items: center;
+}
+.backMark {
+  width: 12%;
+  opacity: 0.55;
+  filter: grayscale(1) brightness(1.6);
+}
+
+/* ───── Breakout ───── */
+.breakout {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.boShadow {
+  position: absolute;
+  border-radius: 1.2%;
+  background: rgba(2, 6, 15, 0.62);
+  opacity: calc(var(--bo, 0) * 0.85);
+  transform: translateZ(0.5px);
+}
+
+/* A column: the bar's footprint stays in the screen, its body grows toward the viewer. */
+.col {
+  position: absolute;
+  transform-style: preserve-3d;
+}
+.colLeft,
+.colRight,
+.colTop {
+  position: absolute;
+  backface-visibility: visible;
+  opacity: min(1, calc(var(--bk, 0) * 5));
+}
+.colLeft,
+.colRight {
+  top: 0;
+  height: 100%;
+  width: var(--dz);
+  transform-origin: left center;
+  transform: rotateY(-90deg) scaleX(var(--bk, 0));
+  background: linear-gradient(90deg, rgba(47, 107, 255, 0.55), rgba(60, 200, 245, 0.9));
+  box-shadow: inset 0 0 0 1px rgba(170, 235, 255, 0.35);
+}
+.colLeft {
+  left: 0;
+}
+.colRight {
+  left: 100%;
+  background: linear-gradient(90deg, rgba(30, 60, 160, 0.6), rgba(47, 107, 255, 0.85));
+}
+.colTop {
+  left: 0;
+  width: 100%;
+  top: 0;
+  height: var(--dz);
+  transform-origin: center top;
+  transform: rotateX(90deg) scaleY(var(--bk, 0));
+  background: linear-gradient(180deg, rgba(60, 200, 245, 0.5), rgba(190, 240, 255, 0.95));
+}
+.colCap {
+  position: absolute;
+  inset: 0;
+  border-radius: 1px;
+  background: linear-gradient(180deg, #dff7ff, #3cc8f5 35%, #2f6bff);
+  box-shadow: 0 0 10px 1px rgba(60, 200, 245, 0.8);
+  transform: translateZ(calc(var(--bk, 0) * var(--dz)));
+  opacity: min(1, calc(var(--bk, 0) * 5));
+}
+
+/* The lifted line: its own plane, further out than the tallest column. */
+.linePlane {
+  position: absolute;
+  inset: 0;
+  --bl: clamp(0, calc(var(--bo, 0) * 1.5 - 0.35), 1);
+  transform: translateZ(calc(var(--bl) * var(--u, 1) * 260px));
+  transform-style: preserve-3d;
+}
+.lineSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  opacity: min(1, calc(var(--bl) * 4));
+}
+.filamentAt {
+  position: absolute;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  --bl: clamp(0, calc(var(--bo, 0) * 1.5 - 0.35), 1);
+}
+.filament {
+  position: absolute;
+  left: -1px;
+  top: 0;
+  width: 2px;
+  height: calc(var(--u, 1) * 260px);
+  transform-origin: center top;
+  transform: rotateX(90deg) scaleY(var(--bl));
+  background: linear-gradient(180deg, rgba(60, 200, 245, 0.2), rgba(200, 245, 255, 0.95));
+  box-shadow: 0 0 8px 1px rgba(60, 200, 245, 0.7);
+  opacity: min(1, calc(var(--bl) * 4));
+  backface-visibility: visible;
+}
+.anchor {
+  position: absolute;
+  left: -5px;
+  top: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #e9fbff 0%, rgba(60, 200, 245, 0.7) 45%, transparent 70%);
+  opacity: min(1, calc(var(--bl) * 4));
+}
+
+/* ───── Lightweight fallback: bezel and housing only, no thickness or breakout ───── */
+.lite .face,
+.lite .back,
+.lite .breakout {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .breakout {
+    display: none;
+  }
+}

@@ -40,9 +40,24 @@ function Panel({ x, y, w, h, title }: { x: number; y: number; w: number; h: numb
 
 /* ───────────── QYLAT Analytics ───────────── */
 
+/** The overview chart's line, shared with the 3D breakout so the lifted graph is the same data. */
+export const ANALYTICS_LINE_D = "M304 380 C 360 360, 380 330, 430 338 S 520 280, 570 300 S 660 240, 720 262 S 820 170, 904 150";
+/** Points on that line (segment ends), in the screen's 1280 x 800 coordinates. */
+export const ANALYTICS_LINE_POINTS: [number, number][] = [
+  [304, 380],
+  [430, 338],
+  [570, 300],
+  [720, 262],
+  [904, 150],
+];
+/** The overview chart's bars: synthetic demonstration values. */
+export const ANALYTICS_BAR_BASE = 420;
+export const analyticsBar = (i: number) => ({ x: 310 + i * 17.5, w: 11, h: 18 + ((i * 37) % 46) + i * 0.9 });
+export const ANALYTICS_BAR_COUNT = 34;
+
 export function AnalyticsScreen() {
   const nav = ["Overview", "Platforms", "Formats", "Themes", "Funnel", "Growth"];
-  const bars = Array.from({ length: 34 }, (_, i) => i);
+  const bars = Array.from({ length: ANALYTICS_BAR_COUNT }, (_, i) => i);
   const trend = [30, 46, 38, 58, 50, 70, 64, 84, 76, 98];
   const hist = [18, 30, 22, 44, 36, 62, 50, 80, 58, 70, 40, 52];
   return (
@@ -89,11 +104,11 @@ export function AnalyticsScreen() {
         <line key={i} x1="304" x2="904" y1={160 + i * 60} y2={160 + i * 60} stroke={PLAT} strokeOpacity="0.05" />
       ))}
       {bars.map((i) => {
-        const h = 18 + ((i * 37) % 46) + i * 0.9;
-        return <rect key={i} className={s.growY} style={d(0.2 + i * 0.03)} x={310 + i * 17.5} y={420 - h} width="11" height={h} rx="2" fill="url(#anBar)" opacity="0.75" />;
+        const b = analyticsBar(i);
+        return <rect key={i} className={s.growY} style={d(0.2 + i * 0.03)} x={b.x} y={ANALYTICS_BAR_BASE - b.h} width={b.w} height={b.h} rx="2" fill="url(#anBar)" opacity="0.75" />;
       })}
       <path className={s.fadeLate} d="M304 380 C 360 360, 380 330, 430 338 S 520 280, 570 300 S 660 240, 720 262 S 820 170, 904 150 L904 420 L304 420 Z" fill="url(#anA)" />
-      <path className={s.draw} pathLength={1} d="M304 380 C 360 360, 380 330, 430 338 S 520 280, 570 300 S 660 240, 720 262 S 820 170, 904 150" fill="none" stroke={ICE} strokeWidth="3.5" strokeLinecap="round" />
+      <path className={s.draw} pathLength={1} d={ANALYTICS_LINE_D} fill="none" stroke={ICE} strokeWidth="3.5" strokeLinecap="round" />
       <path className={s.draw} pathLength={1} style={{ animationDelay: "0.4s" }} d="M304 396 C 370 380, 420 368, 470 372 S 560 330, 620 344 S 720 300, 790 310 S 870 270, 904 262" fill="none" stroke={BLUE} strokeWidth="2.2" strokeLinecap="round" opacity="0.9" />
       {/* platform donut */}
       <Panel x={940} y={110} w={300} h={330} />
