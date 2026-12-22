@@ -6,19 +6,18 @@ import { animate, motion, useMotionValue, useMotionValueEvent, useTransform, typ
 import s from "@/components/exhibit/exhibit.module.css";
 import d from "./exhibit3d.module.css";
 import AnalyticsBreakout from "./AnalyticsBreakout";
+import N8nBreakout from "./N8nBreakout";
+import PlanningBreakout from "./PlanningBreakout";
+import MediaBreakout from "./MediaBreakout";
+import QylatBreakout from "./QylatBreakout";
 import { StairMark } from "@/components/exhibit/ExhibitLogo";
 import { APPS as ALL_APPS, type AppId, type FeaturedApp } from "@/components/coverflow/apps";
 import { AnalyticsScreen, MediaScreen, N8nScreen, PlanningScreen, QylatSiteScreen } from "@/components/coverflow/AppScreens";
 import { inquiryMailto } from "@/lib/inquiry";
 
-// Proof of concept: the approved exhibit, with the QYLAT Analytics window
-// as a physical display (thin aluminium lid with real thickness) whose chart
-// breaks out into the space in front of it while it is in the foreground.
-//
-// Carousel mechanics are the approved exhibit's. One frame loop now runs
-// autoplay, the breakout envelope and the display's tilt together, so the
-// breakout always rises after the display arrives and retracts before it
-// leaves, whether the move comes from autoplay or from the visitor.
+// Every application window is a physical laptop display with an application-
+// specific breakout effect. The breakout plays only on the front window and
+// follows the approved choreography: arrive, reveal, hold, retract, transition.
 
 const PLACEHOLDER: Record<AppId, ReactNode> = {
   analytics: <AnalyticsScreen />,
@@ -28,8 +27,13 @@ const PLACEHOLDER: Record<AppId, ReactNode> = {
   qylat: <QylatSiteScreen />,
 };
 
-/** Applications that get the physical display and the breakout in this proof of concept. */
-const PHYSICAL: AppId = "analytics";
+const BREAKOUT: Record<AppId, ReactNode> = {
+  analytics: <AnalyticsBreakout />,
+  n8n: <N8nBreakout />,
+  planning: <PlanningBreakout />,
+  media: <MediaBreakout />,
+  qylat: <QylatBreakout />,
+};
 
 const ORDER: AppId[] = ["analytics", "media", "qylat", "planning", "n8n"];
 const APPS: FeaturedApp[] = ORDER.map((id) => ALL_APPS.find((a) => a.id === id)!);
@@ -142,7 +146,6 @@ function Slide({
   onSelect: (i: number) => void;
   cornerRef: (el: HTMLSpanElement | null) => void;
 }) {
-  const physical = app.id === PHYSICAL;
   const offset = useTransform(position, (p) => wrap(index - p));
   /** 1 for the window in front, 0 away from it: only the front window tilts. */
   const front = (o: number) => clamp01(1 - Math.abs(o) * 2.2);
@@ -154,7 +157,6 @@ function Slide({
     const z = sample(path.z, o);
     return `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${(sample(path.ry, o) + yw * f).toFixed(2)}deg) rotateX(${(sample(path.rx, o) + pt * f).toFixed(2)}deg) rotateZ(${sample(path.rz, o).toFixed(2)}deg) scale(${sample(path.sc, o).toFixed(4)})`;
   });
-  // The lid's edges catch the light according to how far the display is turned.
   const ryEff = useTransform([offset, yaw], ([o, yw]: number[]) => sample(geo.current.path.ry, o) + yw * front(o));
   const opacity = useTransform(offset, (o) => (Math.abs(o) >= 2 ? 0 : sample(geo.current.path.op, o)));
   const zIndex = useTransform(offset, (o) => Math.round(100 - Math.abs(o) * 10 - (o > 0 ? 3 : 0)));
@@ -162,12 +164,11 @@ function Slide({
   const visibility = useTransform(offset, (o) => (Math.abs(o) >= 2 ? "hidden" : "visible"));
   const lit = useTransform(offset, (o) => 0.22 + 0.78 * clamp01(1 - Math.abs(o) * 1.15));
 
-  // The breakout sits exactly over the application screen, measured in the lid's own (untransformed) coordinates.
+  // The breakout sits exactly over the application screen.
   const lidRef = useRef<HTMLDivElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
   const [screenBox, setScreenBox] = useState<{ left: number; top: number; width: number } | null>(null);
   useLayoutEffect(() => {
-    if (!physical) return;
     const lid = lidRef.current;
     const scr = screenRef.current;
     if (!lid || !scr) return;
@@ -186,7 +187,7 @@ function Slide({
     const ro = new ResizeObserver(measure);
     ro.observe(lid);
     return () => ro.disconnect();
-  }, [physical]);
+  }, []);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   useEffect(() => {
@@ -197,7 +198,7 @@ function Slide({
   }, [active]);
 
   const windowEl = (
-    <div className={physical ? `${s.window} ${d.screenWindow}` : s.window}>
+    <div className={`${s.window} ${d.screenWindow}`}>
       <div className={s.bar}>
         <span className={s.lights3} aria-hidden="true">
           <i />
@@ -234,34 +235,30 @@ function Slide({
       aria-label={`${index + 1} of ${N}: ${app.name}`}
       aria-hidden={!active}
     >
-      {physical ? (
-        <motion.div className={d.device} style={{ "--ry": ryEff, "--bo": bo } as unknown as CSSProperties}>
-          <div ref={lidRef} className={d.lid}>
-            <div className={d.housing}>
-              <div className={d.bezel}>
-                <span className={d.camera} aria-hidden="true" />
-                {windowEl}
-              </div>
+      <motion.div className={d.device} style={{ "--ry": ryEff, "--bo": bo } as unknown as CSSProperties}>
+        <div ref={lidRef} className={d.lid}>
+          <div className={d.housing}>
+            <div className={d.bezel}>
+              <span className={d.camera} aria-hidden="true" />
+              {windowEl}
             </div>
-            {screenBox && (
-              <div
-                style={{ position: "absolute", left: screenBox.left, top: screenBox.top, width: screenBox.width, aspectRatio: "16 / 10", transformStyle: "preserve-3d", "--u": screenBox.width / 1280 } as CSSProperties}
-              >
-                <AnalyticsBreakout />
-              </div>
-            )}
           </div>
-          <span className={`${d.face} ${d.faceLeft}`} aria-hidden="true" />
-          <span className={`${d.face} ${d.faceRight}`} aria-hidden="true" />
-          <span className={`${d.face} ${d.faceTop}`} aria-hidden="true" />
-          <span className={`${d.face} ${d.faceBottom}`} aria-hidden="true" />
-          <span className={d.back} aria-hidden="true">
-            <StairMark className={d.backMark} />
-          </span>
-        </motion.div>
-      ) : (
-        windowEl
-      )}
+          {screenBox && (
+            <div
+              style={{ position: "absolute", left: screenBox.left, top: screenBox.top, width: screenBox.width, aspectRatio: "16 / 10", transformStyle: "preserve-3d", "--u": screenBox.width / 1280 } as CSSProperties}
+            >
+              {BREAKOUT[app.id]}
+            </div>
+          )}
+        </div>
+        <span className={`${d.face} ${d.faceLeft}`} aria-hidden="true" />
+        <span className={`${d.face} ${d.faceRight}`} aria-hidden="true" />
+        <span className={`${d.face} ${d.faceTop}`} aria-hidden="true" />
+        <span className={`${d.face} ${d.faceBottom}`} aria-hidden="true" />
+        <span className={d.back} aria-hidden="true">
+          <StairMark className={d.backMark} />
+        </span>
+      </motion.div>
       <motion.span className={s.halo} style={{ opacity: lit }} aria-hidden="true" />
       <span ref={cornerRef} className={s.corner} aria-hidden="true" />
       {!active && <button type="button" className={s.slideBtn} tabIndex={-1} aria-hidden="true" onClick={() => onSelect(index)} />}
@@ -278,7 +275,6 @@ export default function Exhibit3D() {
   const stageRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const corners = useRef<(HTMLSpanElement | null)[]>([]);
-  // Start at the beginning of a hold, so the first breakout plays in full.
   const position = useMotionValue(-DRIFT);
   const progress = useMotionValue(0);
   const bo = useMotionValue(0);
@@ -313,7 +309,6 @@ export default function Exhibit3D() {
     return mixHex(ACCENT[APPS[mod(f, N)].id].light, ACCENT[APPS[mod(f + 1, N)].id].light, e);
   });
 
-  // ?fx=full or ?fx=lite overrides the automatic capability check (for review and testing).
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get("fx");
     if (q === "full" || q === "lite") fx.current = q;
@@ -408,7 +403,6 @@ export default function Exhibit3D() {
   const step = useCallback((by: number) => goTo(target.current + by), [goTo]);
   const select = useCallback((i: number) => goTo(target.current + Math.round(wrap(i - mod(target.current, N)))), [goTo]);
   const say = (i: number) => `${APPS[mod(i, N)].name}, ${mod(i, N) + 1} of ${N}`;
-  /** Manual moves wait for any breakout to retract into the screen first. */
   const manual = useCallback(
     (fn: () => void, label?: string) => {
       setPlaying(false);
@@ -435,7 +429,6 @@ export default function Exhibit3D() {
       const L = live.current;
       const hidden = document.hidden;
 
-      // Capability check: if the first frames are slow, fall back to the lightweight display.
       if (!probe.done && !hidden && fx.current === "auto") {
         probe.sum += dt;
         probe.n += 1;
@@ -475,7 +468,6 @@ export default function Exhibit3D() {
           progress.set(clamp01(auto.t / HOLD_MS));
           ph = auto.t < HOLD_MS ? auto.t / HOLD_MS : 1;
         } else if (auto.on) {
-          // Autoplay just stopped: settle on the nearest window.
           auto.on = false;
           if (!anim.current && !pending.current) {
             const r = Math.round(position.get());
@@ -484,14 +476,13 @@ export default function Exhibit3D() {
         }
       }
 
-      // Breakout and tilt for the window in front.
+      // Breakout for whichever app is in front.
       const p = position.get();
-      const frontApp = APPS[mod(Math.round(p), N)].id;
       const capable = !L.reduced && !L.lite;
       let boTarget = 0;
       let yawTarget = 0;
       let pitchTarget = 0;
-      if (frontApp === PHYSICAL && capable) {
+      if (capable) {
         if (auto.on && ph >= 0) {
           boTarget = breakoutEnvelope(ph);
         } else {
@@ -500,7 +491,6 @@ export default function Exhibit3D() {
         }
       }
       if (L.hovered && !L.reduced) {
-        // Pointer tilt: lets the visitor turn the front display and see its depth.
         yawTarget += pointer.current.x * -14;
         pitchTarget = pointer.current.y * 8;
       }
@@ -510,7 +500,6 @@ export default function Exhibit3D() {
       yaw.set(auto.on && !L.hovered ? yawTarget : yaw.get() + (yawTarget - yaw.get()) * k);
       pitch.set(pitch.get() + (pitchTarget - pitch.get()) * k);
 
-      // A manual move waits until the breakout is back inside the screen.
       if (pending.current && bo.get() < 0.04) {
         const fn = pending.current;
         pending.current = null;
@@ -570,8 +559,6 @@ export default function Exhibit3D() {
           pointer.current = { x: ((e.clientX - r.left) / r.width - 0.5) * 2, y: ((e.clientY - r.top) / r.height - 0.5) * 2 };
         }}
         onFocus={(e) => {
-          // Pause for keyboard focus only. A mouse click on Play also focuses the
-          // button, and treating that as focus would stop the autoplay it just started.
           if ((e.target as HTMLElement).matches(":focus-visible")) setFocused(true);
         }}
         onBlur={(e) => {

@@ -211,6 +211,29 @@
   opacity: min(1, calc(var(--bk, 0) * 6));
 }
 
+/* ───── n8n edge pulses ───── */
+.edgeLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.edgeSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.edgePulse {
+  opacity: calc(var(--bo, 0) * 0.9);
+  animation: edgeFlow 1.8s linear infinite;
+  animation-delay: calc(var(--edge-delay, 0) * 3s);
+}
+@keyframes edgeFlow {
+  0% { stroke-dashoffset: 1; }
+  100% { stroke-dashoffset: 0; }
+}
+
 /* ───── Label ───── */
 .boLabel {
   position: absolute;
