@@ -3,16 +3,13 @@ import d from "./exhibit3d.module.css";
 import {
   ANALYTICS_BAR_BASE,
   ANALYTICS_BAR_COUNT,
-  ANALYTICS_LINE_D,
   analyticsBar,
 } from "@/components/coverflow/AppScreens";
 
 // The QYLAT Analytics breakout: the overview chart's bars extrude
 // perpendicular to the screen surface while the display is in the foreground.
 // Every bar has a base face flush with the screen (z=0) and a cap that pushes
-// out toward the viewer, connected by side faces. This anchors each bar to its
-// exact original chart position so they appear to grow FROM the screen, not
-// float above it.
+// out toward the viewer, connected by side faces.
 //
 // Driven by two CSS variables set on an ancestor every frame:
 //   --bo  breakout amount, 0 (flat) to 1 (fully extruded)
@@ -67,61 +64,9 @@ export default function AnalyticsBreakout() {
         );
       })}
 
-      {/* Illuminated pulse travelling along the stationary line graph.
-          The line stays at its original chart position (z=0). */}
-      <div className={d.pulseLayer}>
-        <svg viewBox="0 0 1280 800" className={d.pulseSvg}>
-          <defs>
-            <linearGradient id="boLinePulse" gradientUnits="userSpaceOnUse" x1="304" y1="380" x2="904" y2="150">
-              <stop offset="0" stopColor="#3CC8F5" stopOpacity="0" />
-              <stop offset="0.35" stopColor="#7FE0FF" stopOpacity="0" />
-              <stop offset="0.45" stopColor="#E9FBFF" stopOpacity="0.95" />
-              <stop offset="0.55" stopColor="#7FE0FF" stopOpacity="0.9" />
-              <stop offset="0.65" stopColor="#3CC8F5" stopOpacity="0" />
-              <stop offset="1" stopColor="#3CC8F5" stopOpacity="0" />
-            </linearGradient>
-            <mask id="boLineMask">
-              <path
-                d={ANALYTICS_LINE_D}
-                fill="none"
-                stroke="white"
-                strokeWidth="12"
-                strokeLinecap="round"
-              />
-            </mask>
-          </defs>
-          {/* Soft glow along the entire line */}
-          <path
-            d={ANALYTICS_LINE_D}
-            fill="none"
-            stroke="#3CC8F5"
-            strokeOpacity="0.3"
-            strokeWidth="8"
-            strokeLinecap="round"
-            className={d.pulseBase}
-          />
-          {/* Travelling pulse: a gradient rectangle masked to the line path */}
-          <rect
-            x="0"
-            y="0"
-            width="1280"
-            height="800"
-            fill="url(#boLinePulse)"
-            mask="url(#boLineMask)"
-            className={d.pulseTravel}
-          />
-          <text
-            x="904"
-            y="118"
-            textAnchor="end"
-            fontFamily="Outfit Variable, Inter, system-ui, sans-serif"
-            fontSize="17"
-            fill="#E8D3A3"
-            fillOpacity="0.9"
-          >
-            Synthetic demonstration data
-          </text>
-        </svg>
+      {/* "Synthetic demonstration data" label */}
+      <div className={d.boLabel}>
+        <span>Synthetic demonstration data</span>
       </div>
     </div>
   );

@@ -126,7 +126,6 @@ function Slide({
   yaw,
   pitch,
   bo,
-  boActive,
   geo,
   active,
   onSelect,
@@ -138,7 +137,6 @@ function Slide({
   yaw: MotionValue<number>;
   pitch: MotionValue<number>;
   bo: MotionValue<number>;
-  boActive: boolean;
   geo: React.RefObject<Geo>;
   active: boolean;
   onSelect: (i: number) => void;
@@ -247,7 +245,6 @@ function Slide({
             </div>
             {screenBox && (
               <div
-                data-bo-active={boActive ? "true" : "false"}
                 style={{ position: "absolute", left: screenBox.left, top: screenBox.top, width: screenBox.width, aspectRatio: "16 / 10", transformStyle: "preserve-3d", "--u": screenBox.width / 1280 } as CSSProperties}
               >
                 <AnalyticsBreakout />
@@ -296,7 +293,6 @@ export default function Exhibit3D() {
   const [reduced, setReduced] = useState(false);
   const [lite, setLite] = useState(false);
   const [announce, setAnnounce] = useState("");
-  const [boActive, setBoActive] = useState(false);
   const anim = useRef<AnimationPlaybackControls | null>(null);
   const target = useRef(0);
   const dragging = useRef(false);
@@ -425,8 +421,8 @@ export default function Exhibit3D() {
   );
 
   /* ───── One frame loop: autoplay, breakout and tilt ───── */
-  const live = useRef({ playing, hovered, focused, reduced, lite, boActive });
-  live.current = { playing, hovered, focused, reduced, lite, boActive };
+  const live = useRef({ playing, hovered, focused, reduced, lite });
+  live.current = { playing, hovered, focused, reduced, lite };
 
   useEffect(() => {
     let raf = 0;
@@ -510,9 +506,6 @@ export default function Exhibit3D() {
       }
       if (auto.on) bo.set(boTarget);
       else bo.set(bo.get() + (boTarget - bo.get()) * (1 - Math.exp(-dt / (boTarget > bo.get() ? 420 : 200))));
-      // Toggle the pulse animation on the line graph when the breakout is active.
-      const nowActive = bo.get() > 0.3;
-      if (nowActive !== live.current.boActive) setBoActive(nowActive);
       const k = 1 - Math.exp(-dt / 320);
       yaw.set(auto.on && !L.hovered ? yawTarget : yaw.get() + (yawTarget - yaw.get()) * k);
       pitch.set(pitch.get() + (pitchTarget - pitch.get()) * k);
@@ -630,7 +623,6 @@ export default function Exhibit3D() {
                 yaw={yaw}
                 pitch={pitch}
                 bo={bo}
-                boActive={boActive}
                 geo={geo}
                 active={i === active}
                 cornerRef={(el) => {
