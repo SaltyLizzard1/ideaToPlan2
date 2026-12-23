@@ -7,5 +7,5 @@ import CarouselForReview from "@/components/carousel-optimized/CarouselForReview
 export const metadata: Metadata = { title: "Optimized carousel for review | IdeaToPlan", robots: { index: false, follow: false, nocache: true } };
 
 export default function OptimizedCarouselPage() {
-  return <LabShell><CarouselForReview /></LabShell>;
+  return <LabShell inquiry><CarouselForReview /></LabShell>;
 }

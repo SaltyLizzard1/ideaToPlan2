@@ -41,3 +41,45 @@
   12%, 88% { opacity: 1; }
   100% { stroke-dashoffset: -1; opacity: 0; }
 }
+
+/* ───── Service copy: capability first, the application as evidence ───── */
+.feature { gap: clamp(12px, 1.2vw, 20px) !important; width: min(20.5vw, 340px); }
+.copy { display: flex; flex-direction: column; gap: clamp(5px, 0.5vw, 9px); }
+.copy h2 { font-size: clamp(1.4rem, 1.75vw, 2.05rem); line-height: 1.12; white-space: normal; text-wrap: balance; }
+.value,
+.evidence { margin: 0; text-shadow: 0 0 4px #050b19, 0 0 10px #050b19, 0 0 16px #050b19; }
+.value { font-size: clamp(0.95rem, 1.05vw, 1.2rem); line-height: 1.4; color: #b9c4d4; }
+.evidence { font-size: clamp(0.8rem, 0.82vw, 0.95rem); color: #e8d3a3; }
+.actions { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.actions > a:first-child { font-size: clamp(1rem, 1.15vw, 1.25rem); padding: 0.8em 1.5em; gap: 12px; white-space: nowrap; }
+.also { color: #e9edf3; text-decoration: underline; text-decoration-color: rgba(232, 211, 163, 0.6); font-size: clamp(0.9rem, 0.95vw, 1.05rem); text-underline-offset: 4px; padding: 6px 0; }
+.also:hover { color: #e8d3a3; }
+.also:focus-visible { outline: 2px solid #3cc8f5; outline-offset: 3px; }
+@media (min-width: 900px) {
+  .feature { bottom: 5% !important; }
+  /* Quiet dark ground, so the copy stays readable where it meets the side display. */
+  .feature::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -34px -60px -30px -16px;
+    background: linear-gradient(180deg, transparent, rgba(3, 8, 20, 0.88) 18%, rgba(3, 8, 20, 0.88) 80%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 78%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 9%, #000 78%, transparent);
+  }
+}
+@media (min-width: 900px) and (max-width: 1500px) {
+  .feature { gap: 10px !important; }
+  .copy h2 { font-size: 1.3rem; }
+  .value { font-size: 0.875rem; }
+  .actions { gap: 4px; }
+  .actions > a:first-child { font-size: 0.95rem; padding: 0.65em 1.2em; }
+}
+@media (max-width: 899px) {
+  .feature { width: auto; }
+  /* The same height for every capability, so the buttons do not move as displays change. */
+  .copy { min-height: 7rem; }
+  .actions { flex-direction: row; align-items: center; gap: 14px; }
+  .actions > a:first-child { padding: 0.8em 1.15em; }
+  .also { white-space: nowrap; }
+}

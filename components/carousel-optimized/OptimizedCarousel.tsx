@@ -15,6 +15,7 @@ import { cssTransform, labStats, layoutGeo, poseOf, project, type Geo } from "@/
 import { APPS as ALL_APPS, type AppId, type FeaturedApp } from "@/components/coverflow/apps";
 import { AnalyticsScreen, MediaScreen, N8nScreen, PlanningScreen, QylatSiteScreen } from "@/components/coverflow/AppScreens";
 import { inquiryMailto } from "@/lib/inquiry";
+import { CAPABILITIES } from "./capabilities";
 
 // The approved five-display carousel (components/exhibit3d/Exhibit3D.tsx, left
 // untouched) with the approved optimizations:
@@ -54,7 +55,7 @@ const ACCENT: Record<AppId, { light: string; glow: string }> = {
 };
 
 /** Where the connector leaves the display's right edge, from its centre. */
-const CORNER = 0.24;
+const CORNER = 0.08;
 
 /* ───── Choreography (as approved) ───── */
 const HOLD_MS = 7600;
@@ -156,7 +157,7 @@ function Slide({
       data-active={active ? "true" : "false"}
       role="group"
       aria-roledescription="slide"
-      aria-label={`${index + 1} of ${N}: ${app.name}`}
+      aria-label={`${index + 1} of ${N}: ${CAPABILITIES[app.id].title}. Portfolio: ${app.name}`}
       aria-hidden={!active}
     >
       <div className={d.device}>
@@ -307,7 +308,7 @@ export default function OptimizedCarousel() {
   const measureTitle = useCallback(() => {
     const R = regionRef.current?.getBoundingClientRect();
     const t = titleRef.current?.getBoundingClientRect();
-    titleAt.current = R && t ? { x: t.left - R.left - 14, y: t.top - R.top + t.height * 0.55 } : null;
+    titleAt.current = R && t ? { x: t.left - R.left - 14, y: t.top - R.top + 14 } : null;
     updateConnector();
   }, [updateConnector]);
 
@@ -357,7 +358,7 @@ export default function OptimizedCarousel() {
   );
   const move = useCallback((by: number) => goTo(target.current + by), [goTo]);
   const select = useCallback((i: number) => goTo(target.current + Math.round(wrap(i - mod(target.current, N)))), [goTo]);
-  const say = (i: number) => `${APPS[mod(i, N)].name}, ${mod(i, N) + 1} of ${N}`;
+  const say = (i: number) => `${CAPABILITIES[APPS[mod(i, N)].id].title}, ${mod(i, N) + 1} of ${N}`;
   const manual = useCallback(
     (fn: () => void, label?: string) => {
       setPlaying(false);
@@ -538,7 +539,7 @@ export default function OptimizedCarousel() {
         className={s.stageRegion}
         role="region"
         aria-roledescription="carousel"
-        aria-label="Featured applications"
+        aria-label="Services, shown through featured work"
         onPointerEnter={(e) => e.pointerType === "mouse" && !benching.current && setHovered(true)}
         onPointerLeave={() => {
           setHovered(false);
@@ -622,26 +623,29 @@ export default function OptimizedCarousel() {
           <motion.circle cx={lineX} cy={lineY} r="2.8" style={{ opacity: lineOpacity }} fill="#e8d3a3" />
         </svg>
 
-        <div className={s.feature}>
-          <h2 ref={titleRef} key={app.id} className={`${s.title} ${s.swap}`}>
-            {app.name}
-          </h2>
-          {app.caseStudy ? (
-            <Link href={app.caseStudy} className={s.explore}>
-              Explore work <span aria-hidden="true">→</span>
-            </Link>
-          ) : (
-            <a href={inquiryMailto(app.name)} className={s.explore}>
-              Discuss this project <span aria-hidden="true">→</span>
+        <div className={`${s.feature} ${c.feature}`}>
+          <div key={app.id} className={`${c.copy} ${s.swap}`}>
+            <h2 ref={titleRef} className={s.title}>{CAPABILITIES[app.id].title}</h2>
+            <p className={c.value}>{CAPABILITIES[app.id].value}</p>
+            <p className={c.evidence}>Portfolio: {app.name}</p>
+          </div>
+          <div className={c.actions}>
+            {app.caseStudy && (
+              <Link href={app.caseStudy} className={s.explore}>
+                Explore work <span aria-hidden="true">→</span>
+              </Link>
+            )}
+            <a href={inquiryMailto(CAPABILITIES[app.id].title)} className={app.caseStudy ? c.also : s.explore}>
+              Discuss your project {!app.caseStudy && <span aria-hidden="true">→</span>}
             </a>
-          )}
+          </div>
           <div className={s.controls}>
             <button type="button" className={s.ctrl} aria-label="Previous application" onClick={() => manual(() => move(-1), say(active - 1))}>
               <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </button>
             <div className={s.ticks}>
               {APPS.map((a, i) => (
-                <button key={a.id} type="button" className={s.tick} aria-label={`Show ${a.name}`} aria-current={i === active ? "true" : undefined} onClick={() => manual(() => select(i), say(i))}>
+                <button key={a.id} type="button" className={s.tick} aria-label={`Show ${CAPABILITIES[a.id].title}`} aria-current={i === active ? "true" : undefined} onClick={() => manual(() => select(i), say(i))}>
                   {i === active && <motion.span className={s.tickFill} style={{ scaleX: playing ? progress : 1 }} aria-hidden="true" />}
                 </button>
               ))}
