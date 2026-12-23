@@ -55,8 +55,11 @@ baseline; the whole carousel showed no difference. **B has not been measured on 
 At Liz's direction the donut, shares and five-week totals now follow the same bars, and the navigation has icons.
 Files: `components/analytics-motion/dashboard.tsx`, variant `live`. The Trends and Distribution panels stay still.
 
-Analytics hold, test machine without a graphics chip, four runs each: baseline 36.4 fps, B 30.3, live 28.1. Whole
-carousel at laptop size, one run each: baseline 32.9, B 32.3, live 34.0 (within the noise). Not measured on either device.
+After Liz's review the donut no longer lifts: from a tilted screen the lift slid the circle almost 4 px. Its shadow and
+rim layers are gone, and all numbers change together when the bars land instead of counting, which read as flashing.
+
+Analytics hold, test machine without a graphics chip, four runs each: baseline 34.4 fps, B 28.8, live 28.7. Not
+measured on either device.
 
 Before launch, remove what the choice made redundant: study A, the lab routes and the single-refresh chart in
 `components/carousel-refined/AnalyticsRefined.tsx`.

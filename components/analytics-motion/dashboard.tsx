@@ -1,6 +1,6 @@
 import { Funnel, Images, LayoutDashboard, Share2, Tags, TrendingUp } from "lucide-react";
 import { PLATFORMS } from "@/components/carousel-refined/analyticsData";
-import { people, platformTotals, shares } from "./sequence";
+import { heightsOf, people, platformTotals, shares } from "./sequence";
 
 // The parts of the live dashboard that follow the bars. Each is drawn twice from
 // the same functions: in the screen at rest, and in the raised layer that moves.
@@ -97,43 +97,40 @@ export function Breakdown({ h, ink = flat }: { h: number[]; ink?: Ink }) {
   );
 }
 
-/** Repainting text is the costly part, so every number changes together, this often. */
-const NUMBERS_MS = 80;
 /**
- * Writes the data into a raised copy of these parts. The donut follows the bars
- * smoothly; the numbers and totals tick together. `final` writes the exact end.
+ * Writes the data into a raised copy of these parts. The donut's segments and
+ * the total bars follow the chart smoothly. Every printed number changes at one
+ * moment, when the bars have landed: counting along with them reads as flicker.
  */
 export function followBars(root: HTMLElement) {
-  const texts = new Map([...root.querySelectorAll<SVGTextElement>("[data-v]")].map((e) => [e.dataset.v!, { e, was: "" }]));
+  const texts = new Map([...root.querySelectorAll<SVGTextElement>("[data-v]")].map((e) => [e.dataset.v!, e]));
   const total = root.querySelector("[data-total]")!.firstElementChild!;
   const arcs = [...root.querySelectorAll("[data-arc]")];
   const reaches = [...root.querySelectorAll("[data-reach]")];
-  const drawn = arcs.map(() => -1);
-  let since = NUMBERS_MS;
-  const say = (id: string, v: string) => { const t = texts.get(id); if (t && t.was !== v) t.e.textContent = t.was = v; };
-  return (h: number[], dt: number, final: boolean) => {
-    const { parts, percents } = shares(h);
-    // A quarter of a percent is less than one pixel of the ring.
-    if (final || parts.some((v, i) => Math.abs(v - drawn[i]) > 0.0025)) {
-      let from = 0;
-      parts.forEach((v, i) => {
-        arcs[i]?.setAttribute("stroke-dasharray", arc(v));
-        arcs[i]?.setAttribute("stroke-dashoffset", (-from).toFixed(4));
-        from += v;
-        drawn[i] = v;
-      });
-    }
-    since += dt;
-    if (since < NUMBERS_MS && !final) return;
-    since = 0;
-    percents.forEach((v, i) => say(`share${i}`, `${v}%`));
-    const week = people(h[16] + h[17] + h[18] + h[19]);
-    if (texts.get("centre")?.was !== week) total.textContent = week;
-    say("centre", week);
-    platformTotals(h).forEach((v, i) => {
-      if (texts.get(`total${i}`)?.was === people(v)) return;
-      reaches[i]?.setAttribute("width", (LONG * reach(v)).toFixed(1));
-      say(`total${i}`, people(v));
+  const drawn = new Map<Element, string>();
+  const set = (e: Element | undefined, name: string, v: string) => {
+    if (!e || drawn.get(e) === v) return;
+    drawn.set(e, v);
+    e.setAttribute(name, v);
+  };
+  let shown = NaN;
+  return (h: number[], landed: number) => {
+    let from = 0;
+    shares(h).parts.forEach((v, i) => {
+      const next = `${arc(v)}|${(-from).toFixed(4)}`;
+      if (arcs[i] && drawn.get(arcs[i]) !== next) {
+        drawn.set(arcs[i], next);
+        arcs[i].setAttribute("stroke-dasharray", arc(v));
+        arcs[i].setAttribute("stroke-dashoffset", (-from).toFixed(4));
+      }
+      from += v;
     });
+    platformTotals(h).forEach((v, i) => set(reaches[i], "width", (LONG * reach(v)).toFixed(1)));
+    if (landed === shown) return;
+    shown = landed;
+    const at = heightsOf(landed);
+    shares(at).percents.forEach((v, i) => { texts.get(`share${i}`)!.textContent = `${v}%`; });
+    platformTotals(at).forEach((v, i) => { texts.get(`total${i}`)!.textContent = people(v); });
+    total.textContent = texts.get("centre")!.textContent = people(at[16] + at[17] + at[18] + at[19]);
   };
 }

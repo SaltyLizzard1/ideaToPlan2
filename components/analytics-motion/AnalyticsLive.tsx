@@ -100,14 +100,14 @@ export function LiveBreakout({ k, variant, playing, onSettle }: { k: number; var
     const total = el.querySelector("[data-total]")!;
     const label = total.firstElementChild!;
     const heights = BARS.map(({ w, p }) => snapshot(start.current, w, p));
-    let from = start.current, clock = -1, lastBo = 0, printed = "";
+    let from = start.current, clock = -1, lastBo = 0, printed = "", landed = start.current;
     let settle: { t: number; ms: number; to: number; h: number[]; z: number[] } | null = null;
     let done = false, wasPlaying = live.current.playing;
     const once = !wasPlaying;
     const swell = BARS.map(() => 0);
     const follow = study.whole ? followBars(el) : null;
 
-    const paint = (dt: number, final = false) => {
+    const paint = () => {
       const sums = [0, 0, 0, 0, 0];
       BARS.forEach(({ w }, i) => {
         sums[w] += heights[i];
@@ -116,7 +116,7 @@ export function LiveBreakout({ k, variant, playing, onSettle }: { k: number; var
       line.setAttribute("d", linePath(sums));
       nodes.forEach((n, w) => n.setAttribute("cy", totalY(sums[w]).toFixed(1)));
       total.setAttribute("transform", `translate(${weekMid(4)} ${totalY(sums[4]).toFixed(1)})`);
-      if (follow) return follow(heights, dt, final);
+      if (follow) return follow(heights, landed);
       const text = people(sums[4]);
       if (text !== printed) label.textContent = printed = text;
     };
@@ -144,7 +144,8 @@ export function LiveBreakout({ k, variant, playing, onSettle }: { k: number; var
           heights[i] = settle!.h[i] + (snapshot(settle!.to, w, p) - settle!.h[i]) * e;
           swell[i] = settle!.z[i] * (1 - e);
         });
-        paint(dt, x === 1);
+        if (e > 0.98) landed = settle.to; // as the eye sees the bars stop
+        paint();
         if (x === 1) { from = settle.to; settle = null; clock = -1; done = true; }
         return;
       }
@@ -158,7 +159,8 @@ export function LiveBreakout({ k, variant, playing, onSettle }: { k: number; var
       clock += dt;
       if (falling || stopped || (once && !live.current.playing && clock > ONCE_MS)) return land();
       BARS.forEach(({ w, p }, i) => { [heights[i], swell[i]] = study.at(clock, from, w, p); });
-      paint(dt);
+      if (study.landed) landed = study.landed(clock, from);
+      paint();
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
@@ -174,10 +176,8 @@ export function LiveBreakout({ k, variant, playing, onSettle }: { k: number; var
         <>
           <svg viewBox="1064 312 80 118" className={`${m.layer} ${m.percents}`}><SharePercents h={h0} /></svg>
           <svg viewBox="700 512 212 194" className={`${m.layer} ${m.breakdown}`}><Breakdown h={h0} ink={screenTone} /></svg>
-          {/* The donut: one still ring for thickness, the live ring on top. */}
+          {/* The donut stays in the screen: only its segments change size. */}
           <div className={m.donut} style={{ left: `${(RING.x - 70) / 12.8}%`, top: `${(RING.y - 70) / 8}%`, width: `${140 / 12.8}%`, height: `${140 / 8}%` }}>
-            <span className={m.donutShadow} />
-            <span className={m.rim} />
             <svg viewBox={`${RING.x - 70} ${RING.y - 70} 140 140`} className={m.donutTop}><Ring h={h0} ink={screenTone} /><RingCentre h={h0} /></svg>
           </div>
         </>

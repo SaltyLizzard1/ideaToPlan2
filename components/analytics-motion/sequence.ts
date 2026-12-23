@@ -49,6 +49,8 @@ export type Study = {
   whole?: boolean;
   /** Height of one bar and its extra depth (0 to 1), `ms` after the bars are out, starting from snapshot `from`. */
   at: (ms: number, from: number, w: number, p: number) => [number, number];
+  /** The latest snapshot every bar has reached: what the printed numbers show. */
+  landed?: (ms: number, from: number) => number;
   /** Where to come to rest: onward in the sequence, never back, unless a stride has barely begun. */
   restAt: (ms: number, from: number) => number;
 };
@@ -62,6 +64,8 @@ const aClock = (ms: number, lag: number) => {
 /* B: strides of three snapshots. A wave crosses the chart, then a short rest before the next. */
 const B_BEAT = 1500;
 const B_MOVE = 1050;
+/** How far the last bar runs behind the first. */
+const LAST_LAG = 4 * 105 + 3 * 55;
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 const BOTH: Record<"a" | "b", Study> = {
@@ -88,7 +92,10 @@ const BOTH: Record<"a" | "b", Study> = {
 };
 
 /** `live` is the chosen movement (B) with the rest of the dashboard following it. */
-export const STUDIES: Record<Variant, Study> = { ...BOTH, live: { ...BOTH.b, name: "Live analytics", whole: true } };
+export const STUDIES: Record<Variant, Study> = { ...BOTH, live: {
+  ...BOTH.b, name: "Live analytics", whole: true,
+  landed: (ms, from) => from + 3 * Math.max(0, Math.floor((ms - LAST_LAG - B_MOVE) / B_BEAT) + 1),
+} };
 
 export const people = (units: number) => (Math.round(units) * PEOPLE).toLocaleString("en-US");
 /** Smooth line through the five weekly totals. */
