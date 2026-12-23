@@ -15,6 +15,7 @@ export default function LabHome() {
         <h1>Homepage carousel: performance lab</h1>
         <h2>Analytics motion studies</h2>
         <ul>
+          <li><a href="/prototype/analytics-lab/analytics-motion/live">Live analytics</a>: for review (<a href="/prototype/analytics-lab/carousel-refined">in the refined hero</a>)</li>
           <li><a href="/prototype/analytics-lab/analytics-motion/a">A, controlled live analytics</a> (<a href="/prototype/analytics-lab/carousel-motion/a">in the carousel</a>)</li>
           <li><a href="/prototype/analytics-lab/analytics-motion/b">B, cinematic data visualization</a>, chosen (<a href="/prototype/analytics-lab/carousel-motion/b">in the carousel</a>)</li>
         </ul>

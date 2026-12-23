@@ -5,7 +5,8 @@ import d from "@/components/exhibit3d/exhibit3d.module.css";
 import m from "./motion.module.css";
 import { AnalyticsScreenRefined } from "@/components/carousel-refined/AnalyticsRefined";
 import { PLATFORMS, screenTone, tone } from "@/components/carousel-refined/analyticsData";
-import { BASE, FULL, linePath, people, PEOPLE, PITCH, RISE, snapshot, STUDIES, totalY, weekMid, weekX, type Variant } from "./sequence";
+import { Breakdown, BreakdownGround, followBars, NavIcons, Ring, RING, RingCentre, ShareGround, SharePercents } from "./dashboard";
+import { BASE, FULL, heightsOf, linePath, people, PEOPLE, PITCH, RISE, snapshot, STUDIES, totalY, weekMid, weekX, type Variant } from "./sequence";
 
 type V = CSSProperties & Record<`--${string}`, string | number>;
 const FONT = "Outfit Variable, Sora Variable, Inter, system-ui, sans-serif";
@@ -52,9 +53,15 @@ function Line({ k }: { k: number }) {
 
 /** The screen at rest, showing one snapshot. */
 export function LiveScreen({ k, variant }: { k: number; variant: Variant }) {
-  const { barW } = STUDIES[variant];
+  const { barW, whole } = STUDIES[variant];
+  const h = heightsOf(k);
+  const rest = whole ? {
+    nav: <NavIcons />,
+    share: <><ShareGround /><SharePercents h={h} /><Ring h={h} /><RingCentre h={h} /></>,
+    breakdown: <><BreakdownGround /><Breakdown h={h} /></>,
+  } : {};
   return (
-    <AnalyticsScreenRefined set={0} chart={
+    <AnalyticsScreenRefined set={0} {...rest} chart={
       <g>
         <Ground />
         <Line k={k} />
@@ -98,8 +105,9 @@ export function LiveBreakout({ k, variant, playing, onSettle }: { k: number; var
     let done = false, wasPlaying = live.current.playing;
     const once = !wasPlaying;
     const swell = BARS.map(() => 0);
+    const follow = study.whole ? followBars(el) : null;
 
-    const paint = () => {
+    const paint = (dt: number, final = false) => {
       const sums = [0, 0, 0, 0, 0];
       BARS.forEach(({ w }, i) => {
         sums[w] += heights[i];
@@ -108,6 +116,7 @@ export function LiveBreakout({ k, variant, playing, onSettle }: { k: number; var
       line.setAttribute("d", linePath(sums));
       nodes.forEach((n, w) => n.setAttribute("cy", totalY(sums[w]).toFixed(1)));
       total.setAttribute("transform", `translate(${weekMid(4)} ${totalY(sums[4]).toFixed(1)})`);
+      if (follow) return follow(heights, dt, final);
       const text = people(sums[4]);
       if (text !== printed) label.textContent = printed = text;
     };
@@ -135,7 +144,7 @@ export function LiveBreakout({ k, variant, playing, onSettle }: { k: number; var
           heights[i] = settle!.h[i] + (snapshot(settle!.to, w, p) - settle!.h[i]) * e;
           swell[i] = settle!.z[i] * (1 - e);
         });
-        paint();
+        paint(dt, x === 1);
         if (x === 1) { from = settle.to; settle = null; clock = -1; done = true; }
         return;
       }
@@ -149,7 +158,7 @@ export function LiveBreakout({ k, variant, playing, onSettle }: { k: number; var
       clock += dt;
       if (falling || stopped || (once && !live.current.playing && clock > ONCE_MS)) return land();
       BARS.forEach(({ w, p }, i) => { [heights[i], swell[i]] = study.at(clock, from, w, p); });
-      paint();
+      paint(dt);
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
@@ -157,9 +166,22 @@ export function LiveBreakout({ k, variant, playing, onSettle }: { k: number; var
 
   // Drawn once at the snapshot it starts from; the loop above owns it afterwards.
   const k0 = start.current;
+  const h0 = heightsOf(k0);
   return (
     <div ref={root} className={d.breakout} aria-hidden="true">
-      <svg viewBox="0 0 1280 800" className={`${m.layer} ${m.ground}`}><Ground /></svg>
+      <svg viewBox="0 0 1280 800" className={`${m.layer} ${m.ground}`}><Ground />{study.whole && <><ShareGround /><BreakdownGround raised /></>}</svg>
+      {study.whole && (
+        <>
+          <svg viewBox="1064 312 80 118" className={`${m.layer} ${m.percents}`}><SharePercents h={h0} /></svg>
+          <svg viewBox="700 512 212 194" className={`${m.layer} ${m.breakdown}`}><Breakdown h={h0} /></svg>
+          {/* The donut: a short stack of still rings for thickness, the live ring on top. */}
+          <div className={m.donut} style={{ left: `${(RING.x - 70) / 12.8}%`, top: `${(RING.y - 70) / 8}%`, width: `${140 / 12.8}%`, height: `${140 / 8}%` }}>
+            <span className={m.donutShadow} />
+            {[0.25, 0.5, 0.75].map((z) => <span key={z} className={m.rim} style={{ "--z": z } as V} />)}
+            <svg viewBox={`${RING.x - 70} ${RING.y - 70} 140 140`} className={m.donutTop}><Ring h={h0} /><RingCentre h={h0} /></svg>
+          </div>
+        </>
+      )}
       <svg viewBox="284 148 640 116" className={`${m.layer} ${m.line}`} preserveAspectRatio="none"><Line k={k0} /></svg>
       {BARS.map(({ w, p }) => {
         const c = screenTone(PLATFORMS[p].color);

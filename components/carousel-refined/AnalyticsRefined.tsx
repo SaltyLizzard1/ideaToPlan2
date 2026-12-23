@@ -41,7 +41,7 @@ function ChartGround({ set }: { set: number }) {
 }
 
 /** The Analytics screen, recolored so that every color stands for one platform. */
-export function AnalyticsScreenRefined({ set, chart }: { set: number; chart?: ReactNode }) {
+export function AnalyticsScreenRefined({ set, chart, nav: navigation, share, breakdown }: { set: number; chart?: ReactNode; nav?: ReactNode; share?: ReactNode; breakdown?: ReactNode }) {
   const nav = ["Overview", "Platforms", "Formats", "Themes", "Funnel", "Growth"];
   const trend = [30, 46, 38, 58, 50, 70, 64, 84, 76, 98];
   const hist = [18, 30, 22, 44, 36, 62, 50, 80, 58, 70, 40, 52];
@@ -60,7 +60,7 @@ export function AnalyticsScreenRefined({ set, chart }: { set: number; chart?: Re
       {[0, 1, 2].map((b) => <rect key={b} x={34 + b * 9} y={62 - b * 9} width="6" height={14 + b * 9} rx="1.5" fill="#3CC8F5" />)}
       <T x={72} y={52} size={22} o={0.95} w={600}>QYLAT</T>
       <T x={72} y={74} size={16}>Analytics</T>
-      {nav.map((n, i) => (
+      {navigation ?? nav.map((n, i) => (
         <g key={n}>
           {i === 0 && <rect x="18" y={112} width="214" height="46" rx="10" fill="url(#rfNav)" stroke="#3CC8F5" strokeOpacity="0.5" />}
           <rect x="38" y={127 + i * 58} width="16" height="16" rx="4" fill="none" stroke={PLAT} strokeOpacity={i === 0 ? 0.95 : 0.55} strokeWidth="1.8" />
@@ -77,7 +77,7 @@ export function AnalyticsScreenRefined({ set, chart }: { set: number; chart?: Re
       {chart ?? <><ChartGround set={set} />
       {SETS[set].map((week, w) => week.map((h, p) => <rect key={`${w}-${p}`} x={barX(w, p)} y={BASE - h} width={BAR_W} height={h} fill={`url(#rfBar${p})`} />))}</>}
 
-      <Panel x={940} y={110} w={300} h={330} title="Share by platform" />
+      {share ?? <><Panel x={940} y={110} w={300} h={330} title="Share by platform" />
       {PLATFORMS.map((p, i) => (
         <circle key={p.name} cx="1090" cy="238" r="58" fill="none" stroke={p.color} strokeWidth="24" pathLength={1} strokeDasharray={`${p.share - 0.012} ${1 - p.share + 0.012}`} strokeDashoffset={-starts[i]} transform="rotate(-90 1090 238)" />
       ))}
@@ -86,18 +86,18 @@ export function AnalyticsScreenRefined({ set, chart }: { set: number; chart?: Re
           <rect x={972 + (i % 2) * 130} y={349 + Math.floor(i / 2) * 34} width="12" height="12" rx="3" fill={p.color} />
           <T x={992 + (i % 2) * 130} y={360 + Math.floor(i / 2) * 34} size={15} o={0.85}>{p.name}</T>
         </g>
-      ))}
+      ))}</>}
 
       <Panel x={284} y={458} w={300} h={312} title="Trends" />
       {trend.map((h, i) => <rect key={i} x={308 + i * 26} y={740 - h * 2.1} width="15" height={h * 2.1} rx="2" fill={NEUTRAL} opacity={0.6 + i * 0.04} />)}
-      <Panel x={600} y={458} w={324} h={312} title="Breakdown" />
+      {breakdown ?? <><Panel x={600} y={458} w={324} h={312} title="Breakdown" />
       {PLATFORMS.map((p, i) => (
         <g key={p.name}>
           <T x={620} y={528 + i * 56} size={14}>{p.name}</T>
           <rect x="706" y={517 + i * 56} width="196" height="12" rx="6" fill={PLAT} opacity="0.06" />
           <rect x="706" y={517 + i * 56} width={196 * (0.34 + p.share * 1.45)} height="12" rx="6" fill={p.color} />
         </g>
-      ))}
+      ))}</>}
       <Panel x={940} y={458} w={300} h={312} title="Distribution" />
       {hist.map((h, i) => <rect key={i} x={962 + i * 22} y={740 - h * 2.4} width="13" height={h * 2.4} rx="2" fill={NEUTRAL} opacity="0.85" />)}
     </svg>

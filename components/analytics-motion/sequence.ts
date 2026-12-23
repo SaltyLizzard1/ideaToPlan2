@@ -5,7 +5,7 @@
 // snapshot leads back into the first. Heights, the line of weekly totals and
 // the printed total are all read from the same numbers at every instant.
 
-export type Variant = "a" | "b";
+export type Variant = "a" | "b" | "live";
 export const STEPS = 8;
 /** One unit of bar height stands for ten people. */
 export const PEOPLE = 10;
@@ -45,6 +45,8 @@ export type Study = {
   /** Depth while resting, and the extra depth at the middle of an update. */
   depth: number;
   swell: number;
+  /** The whole dashboard is live: donut, shares and breakdown follow the bars. */
+  whole?: boolean;
   /** Height of one bar and its extra depth (0 to 1), `ms` after the bars are out, starting from snapshot `from`. */
   at: (ms: number, from: number, w: number, p: number) => [number, number];
   /** Where to come to rest: onward in the sequence, never back, unless a stride has barely begun. */
@@ -62,7 +64,7 @@ const B_BEAT = 1500;
 const B_MOVE = 1050;
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
-export const STUDIES: Record<Variant, Study> = {
+const BOTH: Record<"a" | "b", Study> = {
   a: {
     name: "Controlled live analytics", barW: 12, depth: 34, swell: 0,
     at: (ms, from, w, p) => [flowing(from + aClock(ms, w * 90 + ((p * 5 + w * 3) % 4) * 80), w, p), 0],
@@ -85,6 +87,9 @@ export const STUDIES: Record<Variant, Study> = {
   },
 };
 
+/** `live` is the chosen movement (B) with the rest of the dashboard following it. */
+export const STUDIES: Record<Variant, Study> = { ...BOTH, live: { ...BOTH.b, name: "Live analytics", whole: true } };
+
 export const people = (units: number) => (Math.round(units) * PEOPLE).toLocaleString("en-US");
 /** Smooth line through the five weekly totals. */
 export function linePath(sums: number[]): string {
@@ -99,3 +104,19 @@ export function linePath(sums: number[]): string {
   });
   return d;
 }
+
+/* ───── Values derived from the bars, so nothing can disagree ───── */
+
+/** Each platform's part of Week 5, and the same as whole percentages that always add up to 100. */
+export function shares(heights: number[]): { parts: number[]; percents: number[] } {
+  const last = heights.slice(16, 20);
+  const sum = last.reduce((a, b) => a + b, 0);
+  const parts = last.map((v) => v / sum);
+  const percents = parts.map((v) => Math.floor(v * 100));
+  const order = [0, 1, 2, 3].sort((a, b) => (parts[b] * 100) % 1 - (parts[a] * 100) % 1);
+  for (let i = 0, left = 100 - percents.reduce((a, b) => a + b, 0); i < left; i++) percents[order[i]] += 1;
+  return { parts, percents };
+}
+/** Each platform over the five weeks. */
+export const platformTotals = (heights: number[]) => [0, 1, 2, 3].map((p) => [0, 1, 2, 3, 4].reduce((a, w) => a + heights[w * 4 + p], 0));
+export const heightsOf = (k: number) => [0, 1, 2, 3, 4].flatMap((w) => [0, 1, 2, 3].map((p) => snapshot(k, w, p)));

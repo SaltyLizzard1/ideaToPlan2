@@ -10,11 +10,11 @@ import s from "@/components/exhibit/exhibit.module.css";
 // The refined hero with an Analytics motion study in place. Isolated and never indexed.
 export const metadata: Metadata = { title: "Refined hero with Analytics motion | IdeaToPlan", robots: { index: false, follow: false, nocache: true } };
 export const dynamicParams = false;
-export const generateStaticParams = () => [{ variant: "a" }, { variant: "b" }];
+export const generateStaticParams = () => [{ variant: "a" }, { variant: "b" }, { variant: "live" }];
 
 export default async function Page({ params }: { params: Promise<{ variant: string }> }) {
   const { variant } = await params;
-  if (variant !== "a" && variant !== "b") notFound();
+  if (variant !== "a" && variant !== "b" && variant !== "live") notFound();
   return (
     <LabShell inquiry logo={<LogoEntrance className={s.brand} markClass={s.mark} wordClass={s.word} />} talkClass={{ wide: r.talk, phone: `${r.talk} ${r.talkPhone}` }}>
       <CarouselWithMotion variant={variant} />

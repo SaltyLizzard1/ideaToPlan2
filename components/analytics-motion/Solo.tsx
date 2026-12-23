@@ -86,9 +86,9 @@ export default function Solo({ variant }: { variant: Variant }) {
         )}
       </div>
       <nav className={m.panel} aria-label="Motion studies">
-        {(["a", "b"] as const).map((v) => <a key={v} href={`/prototype/analytics-lab/analytics-motion/${v}`} aria-current={v === variant ? "page" : undefined}>{v.toUpperCase()}: {STUDIES[v].name}</a>)}
+        {(["b", "live"] as const).map((v) => <a key={v} href={`/prototype/analytics-lab/analytics-motion/${v}`} aria-current={v === variant ? "page" : undefined}>{STUDIES[v].name}</a>)}
         {!reduced && <button type="button" onClick={() => setPlaying((p) => !p)}>{playing ? "Pause" : "Play"}</button>}
-        <a href={`/prototype/analytics-lab/carousel-motion/${variant}`}>See {variant.toUpperCase()} in the carousel</a>
+        <a href={`/prototype/analytics-lab/carousel-motion/${variant}`}>See it in the carousel</a>
         <span>Prototype · synthetic data</span>
       </nav>
     </div>

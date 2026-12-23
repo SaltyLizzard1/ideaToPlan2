@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import l from "./lab.module.css";
 import { readResults, saveResults, testUrl, type Result } from "./Bench";
 
-const NAMES: Record<string, string> = { css: "Current CSS", "css-optimized": "Optimized CSS", webgl: "WebGL", carousel: "Carousel, current", "carousel-optimized": "Carousel, optimized", "carousel-lite": "Carousel, lite", "carousel-motion-a": "Motion A", "carousel-motion-b": "Motion B", "carousel-refined": "Refined", "carousel-refined-lite": "Refined, lite" };
+const NAMES: Record<string, string> = { css: "Current CSS", "css-optimized": "Optimized CSS", webgl: "WebGL", carousel: "Carousel, current", "carousel-optimized": "Carousel, optimized", "carousel-lite": "Carousel, lite", "carousel-motion-a": "Motion A", "carousel-motion-b": "Motion B", "carousel-motion-live": "Live", "carousel-refined": "Refined", "carousel-refined-lite": "Refined, lite" };
 const ROWS: [string, (r: Result) => string | number | null][] = [
   ["Frames per second", (r) => r.fps], ["Missed refreshes, %", (r) => r.missed], ["Frame gap, median ms", (r) => r.p50], ["Frame gap, 95th percentile ms", (r) => r.p95], ["Frame gap, 99th percentile ms", (r) => r.p99],
   ["Longest frame, ms", (r) => r.worst], ["Frames over 50 ms", (r) => r.over50], 

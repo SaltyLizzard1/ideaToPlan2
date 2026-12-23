@@ -26,7 +26,7 @@ export const saveResults = (r: Result[]) => { try { sessionStorage.setItem(KEY, 
 /** Addresses for each test id. */
 export const PATHS: Record<string, string> = {
   css: "css?", "css-optimized": "css-optimized?", webgl: "webgl?", carousel: "carousel?fx=full&", "carousel-optimized": "carousel-optimized?fx=full&", "carousel-lite": "carousel-optimized?fx=lite&",
-  "carousel-motion-a": "carousel-motion/a?fx=full&", "carousel-motion-b": "carousel-motion/b?fx=full&",
+  "carousel-motion-a": "carousel-motion/a?fx=full&", "carousel-motion-b": "carousel-motion/b?fx=full&", "carousel-motion-live": "carousel-motion/live?fx=full&",
   "carousel-refined": "carousel-refined?fx=full&", "carousel-refined-lite": "carousel-refined?fx=lite&",
 };
 export const testUrl = (id: string, hz: number, cycles: number | string, gl: string | null, rest: string[]) =>
