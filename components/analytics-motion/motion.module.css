@@ -18,9 +18,21 @@
 .panel span { margin-left: auto; font-size: 13px; color: #9fb0c8; }
 
 /* ───── Whole dashboard live: donut, percentages, breakdown ───── */
-.percents, .breakdown { filter: none; }
+.percents, .breakdown, .bars { filter: none; }
+.bars { inset: auto; left: 24.21875%; top: 27.75%; width: 48.4375%; height: 24.5%; transform: translateZ(1px); }
 .percents { inset: auto; left: 83.125%; top: 39%; width: 6.25%; height: 14.75%; transform: translateZ(0.8px); }
 .breakdown { inset: auto; left: 54.6875%; top: 64%; width: 16.5625%; height: 24.25%; transform: translateZ(0.8px); }
 /* Anchored: any lift from the tilted screen reads as the circle sliding sideways. */
 .donut { position: absolute; transform-style: preserve-3d; }
-.donutTop { position: absolute; inset: 0; width: 100%; height: 100%; opacity: min(1, calc(var(--bo, 0) * 14)); transform: translateZ(0.8px); }
+.donutTop { overflow: visible; position: absolute; inset: 0; width: 100%; height: 100%; opacity: min(1, calc(var(--bo, 0) * 14)); transform: translateZ(0.8px); }
+/*
+ * Sharp graphics: the browser paints a layer in the tilted screen at too low a
+ * resolution and stretches it. Painting at twice the size and halving it fixes that.
+ */
+.bars, .fine { transform-origin: 0 0; }
+.bars { width: 96.875%; height: 49%; transform: translateZ(1px) scale(0.5); }
+.line.fine { width: 100%; height: 29%; transform: translateZ(0.8px) scale(0.5); }
+.donutTop { inset: auto; left: 0; top: 0; width: 200%; height: 200%; transform-origin: 0 0; transform: translateZ(0.8px) scale(0.5); }
+/* The live parts fade in over identical ones before the panel behind them does, so nothing dims or flashes. */
+.bars, .line.fine, .donutTop, .percents, .breakdown { opacity: min(1, calc(var(--bo, 0) * 40)); }
+.covers { opacity: clamp(0, calc((var(--bo, 0) - 0.025) * 20), 1); }

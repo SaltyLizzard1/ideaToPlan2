@@ -5,6 +5,7 @@ import d from "@/components/exhibit3d/exhibit3d.module.css";
 import m from "./motion.module.css";
 import { AnalyticsScreenRefined } from "@/components/carousel-refined/AnalyticsRefined";
 import { PLATFORMS, screenTone, tone } from "@/components/carousel-refined/analyticsData";
+import { barPainter, Bars } from "./bars";
 import { Breakdown, BreakdownGround, followBars, NavIcons, Ring, RING, RingCentre, ShareGround, SharePercents } from "./dashboard";
 import { BASE, FULL, heightsOf, linePath, people, PEOPLE, PITCH, RISE, snapshot, STUDIES, totalY, weekMid, weekX, type Variant } from "./sequence";
 
@@ -65,7 +66,7 @@ export function LiveScreen({ k, variant }: { k: number; variant: Variant }) {
       <g>
         <Ground />
         <Line k={k} />
-        {BARS.map(({ w, p }) => { const h = snapshot(k, w, p) * RISE; return <rect key={`${w}-${p}`} x={weekX(w) + p * PITCH} y={BASE - h} width={barW} height={h} fill={`url(#rfBar${p})`} />; })}
+        {whole ? <Bars h={h} wide={barW} /> : BARS.map(({ w, p }) => { const h = snapshot(k, w, p) * RISE; return <rect key={`${w}-${p}`} x={weekX(w) + p * PITCH} y={BASE - h} width={barW} height={h} fill={`url(#rfBar${p})`} />; })}
       </g>
     } />
   );
@@ -94,7 +95,7 @@ export function LiveBreakout({ k, variant, playing, onSettle }: { k: number; var
     const el = root.current;
     const box = el?.parentElement;
     if (!el || !box) return;
-    const bars = [...el.querySelectorAll<HTMLElement>("[data-bar]")];
+    const bars = [...el.querySelectorAll<HTMLElement>("div[data-bar]")];
     const line = el.querySelector("[data-line]")!;
     const nodes = [...el.querySelectorAll("[data-node]")];
     const total = el.querySelector("[data-total]")!;
@@ -106,12 +107,13 @@ export function LiveBreakout({ k, variant, playing, onSettle }: { k: number; var
     const once = !wasPlaying;
     const swell = BARS.map(() => 0);
     const follow = study.whole ? followBars(el) : null;
+    const draw = study.whole ? barPainter(el, study.barW) : null;
 
     const paint = () => {
       const sums = [0, 0, 0, 0, 0];
       BARS.forEach(({ w }, i) => {
         sums[w] += heights[i];
-        bars[i].style.transform = `scale3d(1, ${(heights[i] / FULL).toFixed(4)}, ${(1 + (swell[i] * study.swell) / study.depth).toFixed(4)})`;
+        if (!draw) bars[i].style.transform = `scale3d(1, ${(heights[i] / FULL).toFixed(4)}, ${(1 + (swell[i] * study.swell) / study.depth).toFixed(4)})`;
       });
       line.setAttribute("d", linePath(sums));
       nodes.forEach((n, w) => n.setAttribute("cy", totalY(sums[w]).toFixed(1)));
@@ -129,6 +131,10 @@ export function LiveBreakout({ k, variant, playing, onSettle }: { k: number; var
     let raf = 0, last = performance.now();
     const loop = (now: number) => {
       raf = requestAnimationFrame(loop);
+      step(now);
+      draw?.(heights, swell, lastBo);
+    };
+    const step = (now: number) => {
       const dt = Math.min(100, now - last);
       last = now;
       const bo = Number(box.style.getPropertyValue("--bo")) || 0;
@@ -171,7 +177,7 @@ export function LiveBreakout({ k, variant, playing, onSettle }: { k: number; var
   const h0 = heightsOf(k0);
   return (
     <div ref={root} className={d.breakout} aria-hidden="true">
-      <svg viewBox="0 0 1280 800" className={`${m.layer} ${m.ground}`}><Ground />{study.whole && <><ShareGround /><BreakdownGround raised /></>}</svg>
+      <svg viewBox="0 0 1280 800" className={`${m.layer} ${m.ground} ${study.whole ? m.covers : ""}`}><Ground />{study.whole && <><ShareGround /><BreakdownGround raised /></>}</svg>
       {study.whole && (
         <>
           <svg viewBox="1064 312 80 118" className={`${m.layer} ${m.percents}`}><SharePercents h={h0} /></svg>
@@ -182,8 +188,9 @@ export function LiveBreakout({ k, variant, playing, onSettle }: { k: number; var
           </div>
         </>
       )}
-      <svg viewBox="284 148 640 116" className={`${m.layer} ${m.line}`} preserveAspectRatio="none"><Line k={k0} /></svg>
-      {BARS.map(({ w, p }) => {
+      <svg viewBox="284 148 640 116" className={`${m.layer} ${m.line} ${study.whole ? m.fine : ""}`} preserveAspectRatio="none"><Line k={k0} /></svg>
+      {study.whole && <svg viewBox="310 222 620 196" className={`${m.layer} ${m.bars}`}><Bars h={h0} wide={study.barW} raised /></svg>}
+      {!study.whole && BARS.map(({ w, p }) => {
         const c = screenTone(PLATFORMS[p].color);
         return (
           <div key={`${w}-${p}`} data-bar className={`${d.col} ${m.bar}`} style={{

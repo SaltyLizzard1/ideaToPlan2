@@ -58,7 +58,11 @@ Files: `components/analytics-motion/dashboard.tsx`, variant `live`. The Trends a
 After Liz's review the donut no longer lifts: from a tilted screen the lift slid the circle almost 4 px. Its shadow and
 rim layers are gone, and all numbers change together when the bars land instead of counting, which read as flashing.
 
-Analytics hold, test machine without a graphics chip, four runs each: baseline 34.4 fps, B 28.8, live 28.7. Not
+The bars (`bars.tsx`) are now drawn as one SVG with a front, side and top in flat shades, and the donut has a drawn
+edge. Neither uses separate CSS 3D faces. The bars, line and donut are painted at twice their size and halved, because
+the browser painted them too coarsely in the tilted screen.
+
+Analytics hold, test machine without a graphics chip, four runs each: baseline 34.2 fps, B 28.5, live 37.3. Not
 measured on either device.
 
 Before launch, remove what the choice made redundant: study A, the lab routes and the single-refresh chart in

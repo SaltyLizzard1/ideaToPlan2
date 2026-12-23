@@ -1,5 +1,5 @@
 import { Funnel, Images, LayoutDashboard, Share2, Tags, TrendingUp } from "lucide-react";
-import { PLATFORMS } from "@/components/carousel-refined/analyticsData";
+import { PLATFORMS, tone } from "@/components/carousel-refined/analyticsData";
 import { heightsOf, people, platformTotals, shares } from "./sequence";
 
 // The parts of the live dashboard that follow the bars. Each is drawn twice from
@@ -49,14 +49,27 @@ export const ShareGround = () => (
   </g>
 );
 export const SharePercents = ({ h }: { h: number[] }) => <g>{shares(h).percents.map((v, i) => <T key={i} data={`share${i}`} x={1124} y={336 + i * 26} size={16} o={0.95} w={600} anchor="end">{`${v}%`}</T>)}</g>;
-/** Always begins at twelve o'clock: parts grow and shrink, the ring never turns. */
+/** The ring's drawn thickness, from its foot to its face, leaning the way the bars do. */
+const EDGE = [[-7.5, -6, -0.62], [-5, -4, -0.58], [-2.5, -2, -0.54]];
+/**
+ * Always begins at twelve o'clock: parts grow and shrink, the ring never turns.
+ * It looks raised but never rises: the edge is part of the drawing, so the
+ * circle cannot slide and there is no second layer to flicker.
+ */
 export function Ring({ h, ink = flat }: { h: number[]; ink?: Ink }) {
   const { parts } = shares(h);
+  const ring = (dx: number, dy: number, shade: number) => (
+    <g key={dx} transform={`translate(${dx} ${dy})`}>
+      {PLATFORMS.map((p, i) => (
+        <circle key={p.name} data-arc cx={RING.x} cy={RING.y} r={RING.r} fill="none" stroke={ink(shade ? tone(p.color, shade) : p.color)} strokeWidth={RING.w} pathLength={1} strokeDasharray={arc(parts[i])} strokeDashoffset={-parts.slice(0, i).reduce((a, b) => a + b, 0)} transform={`rotate(-90 ${RING.x} ${RING.y})`} />
+      ))}
+    </g>
+  );
   return (
     <g>
-      {PLATFORMS.map((p, i) => (
-        <circle key={p.name} data-arc cx={RING.x} cy={RING.y} r={RING.r} fill="none" stroke={ink(p.color)} strokeWidth={RING.w} pathLength={1} strokeDasharray={arc(parts[i])} strokeDashoffset={-parts.slice(0, i).reduce((a, b) => a + b, 0)} transform={`rotate(-90 ${RING.x} ${RING.y})`} />
-      ))}
+      {[[34, 0.12], [29, 0.2], [24, 0.3]].map(([w, o]) => <circle key={w} cx={RING.x + 3} cy={RING.y + 5} r={RING.r} fill="none" stroke="#02060F" strokeOpacity={o} strokeWidth={w} />)}
+      {EDGE.map(([dx, dy, shade]) => ring(dx, dy, shade))}
+      {ring(0, 0, 0)}
     </g>
   );
 }
@@ -115,15 +128,15 @@ export function followBars(root: HTMLElement) {
   };
   let shown = NaN;
   return (h: number[], landed: number) => {
-    let from = 0;
-    shares(h).parts.forEach((v, i) => {
-      const next = `${arc(v)}|${(-from).toFixed(4)}`;
-      if (arcs[i] && drawn.get(arcs[i]) !== next) {
-        drawn.set(arcs[i], next);
-        arcs[i].setAttribute("stroke-dasharray", arc(v));
-        arcs[i].setAttribute("stroke-dashoffset", (-from).toFixed(4));
-      }
-      from += v;
+    // Four segments in the face and in each step of its edge.
+    const { parts } = shares(h);
+    const starts = parts.map((_, i) => parts.slice(0, i).reduce((x, y) => x + y, 0));
+    arcs.forEach((e, n) => {
+      const next = `${arc(parts[n % 4])}|${(-starts[n % 4]).toFixed(4)}`;
+      if (drawn.get(e) === next) return;
+      drawn.set(e, next);
+      e.setAttribute("stroke-dasharray", arc(parts[n % 4]));
+      e.setAttribute("stroke-dashoffset", (-starts[n % 4]).toFixed(4));
     });
     platformTotals(h).forEach((v, i) => set(reaches[i], "width", (LONG * reach(v)).toFixed(1)));
     if (landed === shown) return;
