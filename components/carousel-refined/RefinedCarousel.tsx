@@ -4,6 +4,9 @@ import { useEffect, useMemo, useState } from "react";
 import OptimizedCarousel, { type Kit } from "@/components/carousel-optimized/OptimizedCarousel";
 import { AnalyticsBreakoutRefined, AnalyticsScreenRefined } from "./AnalyticsRefined";
 import { SETS } from "./analyticsData";
+import MediaBreakoutRefined from "./MediaBreakoutRefined";
+import PlanningBreakoutRefined from "./PlanningBreakoutRefined";
+import QylatBreakoutRefined from "./QylatBreakoutRefined";
 
 /** Still for a moment after the bars are out, then one data refresh. */
 const REFRESH_AFTER_MS = 2100;
@@ -23,7 +26,8 @@ export default function RefinedCarousel() {
   const refresh = useMemo(() => () => setSet((n) => (n + 1) % SETS.length), []);
   const kit = useMemo<Kit>(() => ({
     screens: { analytics: <AnalyticsScreenRefined set={set} /> },
-    breakouts: { analytics: (run) => <AnalyticsOut run={run} set={set} onRefresh={refresh} />, },
+    breakouts: { analytics: (run) => <AnalyticsOut run={run} set={set} onRefresh={refresh} />,
+      media: () => <MediaBreakoutRefined />, planning: () => <PlanningBreakoutRefined />, qylat: () => <QylatBreakoutRefined /> },
   }), [set, refresh]);
   return <OptimizedCarousel kit={kit} />;
 }
