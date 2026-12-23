@@ -44,7 +44,10 @@ const BREAKOUT: Record<AppId, ReactNode> = {
 };
 
 /** Optional replacements for a display's drawing and breakout. Without one, this is the benchmark baseline. */
-export type Kit = { screens: Partial<Record<AppId, ReactNode>>; breakouts: Partial<Record<AppId, (run: boolean, playing: boolean) => ReactNode>> };
+export type Kit = { screens: Partial<Record<AppId, ReactNode>>; breakouts: Partial<Record<AppId, (run: boolean, playing: boolean) => ReactNode>>;
+  /** Extra time in front for a display whose story needs it, in ms. Without it the timing is the baseline's. */
+  linger?: Partial<Record<AppId, number>>;
+};
 
 const ORDER: AppId[] = ["analytics", "media", "qylat", "planning", "n8n"];
 const APPS: FeaturedApp[] = ORDER.map((id) => ALL_APPS.find((a) => a.id === id)!);
@@ -84,6 +87,7 @@ const smooth = (a: number, b: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 /** Rises after the display has arrived, holds, and is fully back in the screen before the move. */
+const OUT_FROM = 0.25 * HOLD_MS, OUT_TO = 0.8 * HOLD_MS;
 const breakoutEnvelope = (ph: number) => (ph >= 1 ? 0 : smooth(0.07, 0.25, ph) * (1 - smooth(0.8, 0.95, ph)));
 
 const N = APPS.length;
@@ -377,8 +381,8 @@ export default function OptimizedCarousel({ kit }: { kit?: Kit } = {}) {
   );
 
   /* ───── One frame loop: autoplay, breakout and tilt ───── */
-  const live = useRef({ playing, hovered, focused, lite, owner, run });
-  live.current = { playing, hovered, focused, lite, owner, run };
+  const live = useRef({ playing, hovered, focused, lite, owner, run, linger: kit?.linger });
+  live.current = { playing, hovered, focused, lite, owner, run, linger: kit?.linger };
 
   useEffect(() => {
     // Reduced motion: nothing moves by itself, so there is no loop at all.
@@ -431,7 +435,8 @@ export default function OptimizedCarousel({ kit }: { kit?: Kit } = {}) {
             auto.t = clamp01((auto.from - auto.base + DRIFT) / (2 * DRIFT)) * HOLD_MS;
             auto.blendT = 0;
           }
-          auto.t += dt;
+          const extra = L.lite ? 0 : L.linger?.[APPS[mod(auto.base, N)].id] ?? 0;
+          auto.t += extra && auto.t > OUT_FROM && auto.t < OUT_TO ? (dt * (OUT_TO - OUT_FROM)) / (OUT_TO - OUT_FROM + extra) : dt;
           if (auto.t >= CYCLE_MS) {
             auto.t -= CYCLE_MS;
             auto.base += 1;

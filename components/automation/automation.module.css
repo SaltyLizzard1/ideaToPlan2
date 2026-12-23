@@ -15,4 +15,4 @@
   mask-image: linear-gradient(90deg, transparent, #000 1.4%, #000 94%, transparent 98.5%), linear-gradient(#000 86.8%, transparent 88.2%);
   mask-composite: intersect;
 }
-.live { left: 1.5625%; top: 15%; width: 193.75%; height: 130%; overflow: visible; opacity: min(1, calc(var(--bo, 0) * 40)); transform: translateZ(1px) scale(0.5); }
+.live { left: 0; top: 8.75%; width: 200%; height: 155%; overflow: visible; opacity: min(1, calc(var(--bo, 0) * 40)); transform: translateZ(1px) scale(0.5); }
