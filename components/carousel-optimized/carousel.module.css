@@ -1,0 +1,43 @@
+/* Optimized five-display carousel. Builds on the approved exhibit and exhibit3d
+   modules; only what differs from them is here. */
+
+/* Reflection strength is written per frame during a move. Not inherited, so the
+   change does not restyle the whole display underneath. */
+@property --rf {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+/* ───── Reflections: only the display in front has one, and it fades ───── */
+/* "initial", because Chrome does not accept "none" for this property. */
+.opt :global([class*="screenWindow"]) { -webkit-box-reflect: initial; }
+.opt .plain { -webkit-box-reflect: initial; }
+.opt .mirror {
+  -webkit-box-reflect: below 8px linear-gradient(to bottom, transparent 60%, rgba(255, 255, 255, calc(0.26 * var(--rf))));
+}
+
+/* ───── Screen drawings: shown finished, not looping. The breakout tells the story. ───── */
+.screen svg,
+.screen svg * { animation: none !important; }
+.screen :global([class*="nodeRun"]) { opacity: 1; }
+.screen :global([class*="edgeRun"]) { opacity: 1; stroke-dashoffset: 0; }
+.screen :global([class*="hiLine"]),
+.screen :global([class*="select"]) { opacity: 0; }
+
+/* ───── Breakout: exists only on the front display ───── */
+.breakoutBox { position: absolute; transform-style: preserve-3d; }
+/* The base fades in with the bar, so adding and removing the breakout is invisible. */
+.breakoutBox :global([class*="colBase"]) { opacity: min(1, calc(var(--bk, 0) * 6)); }
+
+/* n8n: labels ride on the raised nodes. */
+.nodeFace { position: absolute; inset: -2px; width: calc(100% + 4px); height: calc(100% + 4px); overflow: visible; }
+.pulses { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transform: translateZ(1px); }
+.pulse { stroke-dasharray: 0.16 2; stroke-dashoffset: 0.17; opacity: 0; }
+/* One pass along each connection as the nodes rise, then still. */
+.pulses[data-run="true"] .pulse { animation: pulseOnce 0.75s cubic-bezier(0.4, 0, 0.5, 1) both; animation-delay: calc(var(--at) * 1s); }
+@keyframes pulseOnce {
+  0% { stroke-dashoffset: 0.17; opacity: 0; }
+  12%, 88% { opacity: 1; }
+  100% { stroke-dashoffset: -1; opacity: 0; }
+}

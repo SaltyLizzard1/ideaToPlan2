@@ -2,16 +2,20 @@
 
 import { useEffect, useState } from "react";
 import l from "./lab.module.css";
-import { readResults, saveResults, type Result } from "./Bench";
+import { readResults, saveResults, testUrl, type Result } from "./Bench";
 
-const NAMES: Record<string, string> = { css: "Current CSS", "css-optimized": "Optimized CSS", webgl: "WebGL", carousel: "Full CSS carousel (reference)" };
+const NAMES: Record<string, string> = { css: "Current CSS", "css-optimized": "Optimized CSS", webgl: "WebGL", carousel: "Carousel, current", "carousel-optimized": "Carousel, optimized", "carousel-lite": "Carousel, lite" };
 const ROWS: [string, (r: Result) => string | number | null][] = [
   ["Frames per second", (r) => r.fps], ["Missed refreshes, %", (r) => r.missed], ["Frame gap, median ms", (r) => r.p50], ["Frame gap, 95th percentile ms", (r) => r.p95], ["Frame gap, 99th percentile ms", (r) => r.p99],
-  ["Longest frame, ms", (r) => r.worst], ["Frames over 50 ms", (r) => r.over50], ["First paint, ms", (r) => r.fcpMs], ["Largest paint, ms", (r) => r.lcpMs], ["Animation ready, ms", (r) => r.readyMs],
+  ["Longest frame, ms", (r) => r.worst], ["Frames over 50 ms", (r) => r.over50], 
+  ["Resting: frames per second", (r) => r.hold?.fps ?? null], ["Resting: 95th percentile ms", (r) => r.hold?.p95 ?? null], ["Resting: 99th percentile ms", (r) => r.hold?.p99 ?? null], ["Resting: missed refreshes, %", (r) => r.hold?.missed ?? null],
+  ["Moving: frames per second", (r) => r.move?.fps ?? null], ["Moving: 95th percentile ms", (r) => r.move?.p95 ?? null], ["Moving: 99th percentile ms", (r) => r.move?.p99 ?? null], ["Moving: missed refreshes, %", (r) => r.move?.missed ?? null],
+  ["First paint, ms", (r) => r.fcpMs], ["Largest paint, ms", (r) => r.lcpMs], ["Animation ready, ms", (r) => r.readyMs],
   ["JavaScript, KB compressed", (r) => r.jsKB], ["Animation script per frame, ms", (r) => r.mainMs], ["Time in long frames, ms per s", (r) => r.loafMs], ["GPU time per frame, ms (WebGL only)", (r) => r.gpuMs],
   ["JavaScript memory, MB", (r) => r.heapMB], ["Texture memory, MB (estimate)", (r) => r.textureMB], ["Page elements", (r) => r.elements], ["Notes", (r) => r.note],
 ];
 /** Rotates the order between rounds, so heat and caching do not always favour the same renderer. */
+const CAROUSELS = [["carousel", "carousel-optimized", "carousel-lite"], ["carousel-lite", "carousel-optimized", "carousel"], ["carousel-optimized", "carousel", "carousel-lite"]];
 const ORDERS = [["css", "css-optimized", "webgl", "carousel"], ["webgl", "carousel", "css-optimized", "css"], ["css-optimized", "css", "carousel", "webgl"]];
 
 export default function BenchHome() {
@@ -19,7 +23,7 @@ export default function BenchHome() {
   const [busy, setBusy] = useState("");
   const [copied, setCopied] = useState("");
   useEffect(() => setResults(readResults()), []);
-  const start = () => {
+  const start = (orders: string[][]) => {
     setBusy("Measuring this screen's refresh rate…");
     const g: number[] = [];
     let last = 0;
@@ -30,11 +34,11 @@ export default function BenchHome() {
       g.sort((a, b) => a - b);
       const raw = 1000 / g[g.length >> 1];
       const hz = [60, 75, 90, 120, 144, 165, 240].reduce((a, b) => (Math.abs(b - raw) < Math.abs(a - raw) ? b : a));
-      const round = Math.floor(readResults().length / 4) % ORDERS.length;
-      const [first, ...rest] = ORDERS[round];
+      const round = Math.floor(readResults().length / orders[0].length) % orders.length;
+      const [first, ...rest] = orders[round];
       const gl = new URLSearchParams(location.search).get("gl");
       const cycles = new URLSearchParams(location.search).get("cycles") ?? 2;
-      location.href = `/prototype/analytics-lab/${first}?bench&fx=full&hz=${hz}&cycles=${cycles}${gl ? `&gl=${gl}` : ""}&next=${rest.join(",")}`;
+      location.href = testUrl(first, hz, cycles, gl, rest);
     };
     requestAnimationFrame(f);
   };
@@ -44,7 +48,8 @@ export default function BenchHome() {
   };
   return (
     <>
-      <button type="button" className={l.run} onClick={start} disabled={!!busy}>Run all four (about 2 minutes)</button>
+      <button type="button" className={l.run} onClick={() => start(CAROUSELS)} disabled={!!busy}>Test the carousels (about 3 minutes)</button>
+      <button type="button" className={l.run} onClick={() => start(ORDERS)} disabled={!!busy}>Repeat the earlier four (about 2.5 minutes)</button>
       {results.length > 0 && <button type="button" className={l.run} onClick={copy}>Copy results</button>}
       {results.length > 0 && <button type="button" className={l.run} onClick={() => { saveResults([]); setResults([]); }}>Clear</button>}
       <p role="status" className={l.small}>{busy || copied}</p>

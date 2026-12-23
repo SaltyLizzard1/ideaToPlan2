@@ -12,13 +12,18 @@ export default function LabHome() {
   return (
     <main className={s.page} style={{ minHeight: "100vh" }}>
       <div className={l.panel}>
-        <h1>QYLAT Analytics: CSS and WebGL compared</h1>
-        <p>One display, the same animation, drawn three ways. Look at each one first, then run the benchmark.</p>
+        <h1>Homepage carousel: performance lab</h1>
+        <h2>Five displays</h2>
+        <ul>
+          <li><a href="/prototype/analytics-lab/carousel-optimized">Optimized carousel</a>: for review</li>
+          <li><a href="/prototype/exhibit-3d">Approved carousel</a>: unchanged, the baseline</li>
+          <li><a href="/prototype/analytics-lab/carousel-optimized?fx=lite">Lite mode</a>: what slow devices receive</li>
+        </ul>
+        <h2>One display (QYLAT Analytics)</h2>
         <ul>
           <li><a href="/prototype/analytics-lab/css">Current CSS</a>: the approved display, unchanged</li>
           <li><a href="/prototype/analytics-lab/css-optimized">Optimized CSS</a>: same technique, avoidable work removed</li>
           <li><a href="/prototype/analytics-lab/webgl">WebGL</a>: Three.js, loaded after the page is readable</li>
-          <li><a href="/prototype/exhibit-3d">Full CSS carousel</a>: the approved five-display prototype, for reference</li>
         </ul>
         <h2>Benchmark</h2>
         <p>Plug in the device, close other tabs, and leave the page alone while it runs. It opens each version in turn and comes back here with a table. All screens use synthetic data.</p>
