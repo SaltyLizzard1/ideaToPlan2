@@ -13,6 +13,11 @@ export default function LabHome() {
     <main className={s.page} style={{ minHeight: "100vh" }}>
       <div className={l.panel}>
         <h1>Homepage carousel: performance lab</h1>
+        <h2>Analytics motion studies</h2>
+        <ul>
+          <li><a href="/prototype/analytics-lab/analytics-motion/a">A, controlled live analytics</a> (<a href="/prototype/analytics-lab/carousel-motion/a">in the carousel</a>)</li>
+          <li><a href="/prototype/analytics-lab/analytics-motion/b">B, cinematic data visualization</a> (<a href="/prototype/analytics-lab/carousel-motion/b">in the carousel</a>)</li>
+        </ul>
         <h2>Five displays</h2>
         <ul>
           <li><a href="/prototype/analytics-lab/carousel-refined">Refined hero</a>: for review (<a href="/prototype/analytics-lab/carousel-refined?logo=replay">replay the logo entrance</a>)</li>

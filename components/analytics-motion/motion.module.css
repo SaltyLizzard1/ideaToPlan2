@@ -1,0 +1,18 @@
+/* Analytics motion studies. Only transforms change per frame on the bars. */
+.layer { position: absolute; inset: 0; width: 100%; height: 100%; opacity: min(1, calc(var(--bo, 0) * 14)); filter: saturate(1.25) brightness(1.12); }
+.ground { transform: translateZ(0.5px); }
+.line { inset: auto; transform: translateZ(0.8px); left: 22.1875%; top: 18.5%; width: 50%; height: 14.5%; }
+.bar { transform-origin: center bottom; will-change: transform; }
+.cap { position: absolute; inset: 0; transform: translateZ(calc(1px + var(--bk, 0) * var(--dz))); }
+.contact { position: absolute; inset: 0; opacity: calc(var(--bk, 0) * 0.55); background: linear-gradient(90deg, #02060f, transparent); transform: translateZ(0.7px) translateX(35%) scaleX(1.5); }
+@media (max-width: 899px) { .bar { --deep: 0.55; } }
+
+/* ───── The display on its own ───── */
+.solo { position: relative; height: 100svh; min-height: 560px; overflow: hidden; background: radial-gradient(70% 60% at 62% 30%, #0f3f7d 0%, #071a3a 48%, #040a18 100%); }
+.scene { position: absolute; inset: 0; }
+.scene > div { transform-style: preserve-3d; }
+.panel { position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 14px 24px; background: rgba(4, 10, 24, 0.82); color: #d6deea; font: 400 15px/1.4 "Outfit Variable", system-ui, sans-serif; }
+.panel a, .panel button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid rgba(233, 237, 243, 0.28); background: transparent; color: #e9edf3; font: inherit; text-decoration: none; cursor: pointer; }
+.panel a[aria-current] { background: #e8d3a3; border-color: #e8d3a3; color: #050b19; font-weight: 600; }
+.panel a:focus-visible, .panel button:focus-visible { outline: 2px solid #3cc8f5; outline-offset: 2px; }
+.panel span { margin-left: auto; font-size: 13px; color: #9fb0c8; }

@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import d from "@/components/exhibit3d/exhibit3d.module.css";
 import r from "./refined.module.css";
 import { BAR_W, BASE, barX, DEPTH, FULL, lastTotal, NEUTRAL, PLATFORMS, screenTone, SETS, tone, totalPath, weekMid } from "./analyticsData";
@@ -41,7 +41,7 @@ function ChartGround({ set }: { set: number }) {
 }
 
 /** The Analytics screen, recolored so that every color stands for one platform. */
-export function AnalyticsScreenRefined({ set }: { set: number }) {
+export function AnalyticsScreenRefined({ set, chart }: { set: number; chart?: ReactNode }) {
   const nav = ["Overview", "Platforms", "Formats", "Themes", "Funnel", "Growth"];
   const trend = [30, 46, 38, 58, 50, 70, 64, 84, 76, 98];
   const hist = [18, 30, 22, 44, 36, 62, 50, 80, 58, 70, 40, 52];
@@ -74,8 +74,8 @@ export function AnalyticsScreenRefined({ set }: { set: number }) {
       <circle cx="1170" cy="61" r="5" fill="#5FBF8F" />
       <circle cx="1228" cy="61" r="18" fill="#1A2B48" stroke={PLAT} strokeOpacity="0.25" />
 
-      <ChartGround set={set} />
-      {SETS[set].map((week, w) => week.map((h, p) => <rect key={`${w}-${p}`} x={barX(w, p)} y={BASE - h} width={BAR_W} height={h} fill={`url(#rfBar${p})`} />))}
+      {chart ?? <><ChartGround set={set} />
+      {SETS[set].map((week, w) => week.map((h, p) => <rect key={`${w}-${p}`} x={barX(w, p)} y={BASE - h} width={BAR_W} height={h} fill={`url(#rfBar${p})`} />))}</>}
 
       <Panel x={940} y={110} w={300} h={330} title="Share by platform" />
       {PLATFORMS.map((p, i) => (

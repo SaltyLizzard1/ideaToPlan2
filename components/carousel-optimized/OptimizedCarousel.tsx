@@ -44,7 +44,7 @@ const BREAKOUT: Record<AppId, ReactNode> = {
 };
 
 /** Optional replacements for a display's drawing and breakout. Without one, this is the benchmark baseline. */
-export type Kit = { screens: Partial<Record<AppId, ReactNode>>; breakouts: Partial<Record<AppId, (run: boolean) => ReactNode>> };
+export type Kit = { screens: Partial<Record<AppId, ReactNode>>; breakouts: Partial<Record<AppId, (run: boolean, playing: boolean) => ReactNode>> };
 
 const ORDER: AppId[] = ["analytics", "media", "qylat", "planning", "n8n"];
 const APPS: FeaturedApp[] = ORDER.map((id) => ALL_APPS.find((a) => a.id === id)!);
@@ -106,7 +106,7 @@ const step = (v: number, n: number) => Math.round(v * n) / n;
 /* ───────────── One window ───────────── */
 
 function Slide({
-  app, index, position, yaw, pitch, bo, rev, lean, geo, box, active, out, run, bare, kit, onSelect,
+  app, index, position, yaw, pitch, bo, rev, lean, geo, box, active, out, run, bare, playing, kit, onSelect,
 }: {
   app: FeaturedApp;
   index: number;
@@ -125,6 +125,8 @@ function Slide({
   out: boolean;
   run: boolean;
   bare: boolean;
+  /** Autoplay is on (not paused by the visitor). */
+  playing: boolean;
   kit?: Kit;
   onSelect: (i: number) => void;
 }) {
@@ -194,7 +196,7 @@ function Slide({
           </motion.div>
           {out && box && (
             <motion.div className={c.breakoutBox} data-breakout={app.id} style={{ left: box.screen.x, top: box.screen.y, width: box.screen.w, height: box.screen.h, "--u": box.u, "--bo": bo } as unknown as CSSProperties}>
-              {kit?.breakouts[app.id] ? kit.breakouts[app.id]!(run) : app.id === "n8n" ? <N8nBreakoutOnce run={run} /> : BREAKOUT[app.id]}
+              {kit?.breakouts[app.id] ? kit.breakouts[app.id]!(run, playing) : app.id === "n8n" ? <N8nBreakoutOnce run={run} /> : BREAKOUT[app.id]}
             </motion.div>
           )}
         </div>
@@ -613,6 +615,7 @@ export default function OptimizedCarousel({ kit }: { kit?: Kit } = {}) {
                 out={i === owner}
                 run={i === owner && run}
                 bare={bare}
+                playing={playing}
                 kit={kit}
                 onSelect={(idx) => {
                   if (dragged.current) return;
