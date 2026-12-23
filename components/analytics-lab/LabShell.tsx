@@ -6,20 +6,20 @@ import l from "./lab.module.css";
 import { inquiryMailto } from "@/lib/inquiry";
 
 /** Header and headline: identical HTML around every renderer. */
-export default function LabShell({ children, inquiry = false }: { children: ReactNode; inquiry?: boolean }) {
+export default function LabShell({ children, inquiry = false, logo, talkClass }: { children: ReactNode; inquiry?: boolean; logo?: ReactNode; talkClass?: { wide: string; phone: string } }) {
   return (
     <div className={s.page}>
       <section className={s.hero} aria-labelledby="lab-title">
         <header className={s.header}>
-          <Link href="/prototype/analytics-lab" className={s.brand}><ExhibitLogo className={s.brand} markClass={s.mark} wordClass={s.word} /></Link>
+          <Link href="/prototype/analytics-lab" className={s.brand}>{logo ?? <ExhibitLogo className={s.brand} markClass={s.mark} wordClass={s.word} />}</Link>
           <nav className={s.nav} aria-label="Prototype navigation">
             <Link href="/case-studies/qylat-analytics">Work</Link>
             <Link href="/about">About</Link>
             <span className={s.navRule} aria-hidden="true" />
-            <a href={inquiryMailto("Homepage prototype")} className={s.talk}>Let&apos;s talk</a>
+            <a href={inquiryMailto("Homepage prototype")} className={talkClass?.wide ?? s.talk}>Let&apos;s talk</a>
           </nav>
           {/* The full menu is hidden on phones; the inquiry link never is. */}
-          {inquiry && <a href={inquiryMailto("Homepage prototype")} className={l.talkSmall}>Let&apos;s talk</a>}
+          {inquiry && <a href={inquiryMailto("Homepage prototype")} className={talkClass?.phone ?? l.talkSmall}>Let&apos;s talk</a>}
         </header>
         <div className={s.intro}>
           <h1 id="lab-title" className={s.headline}>Complex problems.<span>Intelligent solutions.</span></h1>

@@ -1,0 +1,13 @@
+/* Entrance runs only while the logo has data-enter. Total: 0.85 s + 0.15 s + 0.5 s = 1.5 s. */
+.halo { opacity: 0; }
+.dot,
+.halo { transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .logo[data-enter] .stairs { stroke-dasharray: 1; animation: climb 0.85s cubic-bezier(0.45, 0.1, 0.35, 1) backwards; }
+  .logo[data-enter] .dot { animation: light 0.15s ease-out 0.85s backwards, beat 0.25s ease-in-out 1s 2; }
+  .logo[data-enter] .halo { animation: ring 0.25s ease-out 1s 2; }
+}
+@keyframes climb { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes light { from { opacity: 0.16; } to { opacity: 1; } }
+@keyframes beat { 50% { transform: scale(1.16); } }
+@keyframes ring { from { opacity: 0.7; transform: scale(1); } to { opacity: 0; transform: scale(1.9); } }

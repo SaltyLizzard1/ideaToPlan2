@@ -1,0 +1,6 @@
+/* ───── Header inquiry button ───── */
+.talk { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.25em; border-radius: 999px; background: #e8d3a3; color: #050b19 !important; opacity: 1 !important; font-weight: 600; text-decoration: none; transition: background 0.2s; }
+.talk:hover { background: #f3e4c0; }
+.talk:focus-visible { outline: 2px solid #3cc8f5; outline-offset: 3px; }
+.talkPhone { font-size: 0.95rem; }
+@media (min-width: 900px) { .talkPhone { display: none; } }
