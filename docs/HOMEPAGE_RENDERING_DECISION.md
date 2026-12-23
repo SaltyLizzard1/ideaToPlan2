@@ -50,6 +50,14 @@ total line and the printed total. Study A stays at `/analytics-motion/a` for ref
 On a test machine without a graphics chip, the Analytics hold ran at 25.7 fps with B and 30.6 fps in the optimized
 baseline; the whole carousel showed no difference. **B has not been measured on the Lenovo or Samsung.**
 
+### Live dashboard (23 December 2026, awaiting review)
+
+At Liz's direction the donut, shares and five-week totals now follow the same bars, and the navigation has icons.
+Files: `components/analytics-motion/dashboard.tsx`, variant `live`. The Trends and Distribution panels stay still.
+
+Analytics hold, test machine without a graphics chip, four runs each: baseline 36.4 fps, B 30.3, live 28.1. Whole
+carousel at laptop size, one run each: baseline 32.9, B 32.3, live 34.0 (within the noise). Not measured on either device.
+
 Before launch, remove what the choice made redundant: study A, the lab routes and the single-refresh chart in
 `components/carousel-refined/AnalyticsRefined.tsx`.
 

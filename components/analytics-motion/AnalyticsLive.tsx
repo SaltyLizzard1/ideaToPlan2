@@ -173,12 +173,12 @@ export function LiveBreakout({ k, variant, playing, onSettle }: { k: number; var
       {study.whole && (
         <>
           <svg viewBox="1064 312 80 118" className={`${m.layer} ${m.percents}`}><SharePercents h={h0} /></svg>
-          <svg viewBox="700 512 212 194" className={`${m.layer} ${m.breakdown}`}><Breakdown h={h0} /></svg>
-          {/* The donut: a short stack of still rings for thickness, the live ring on top. */}
+          <svg viewBox="700 512 212 194" className={`${m.layer} ${m.breakdown}`}><Breakdown h={h0} ink={screenTone} /></svg>
+          {/* The donut: one still ring for thickness, the live ring on top. */}
           <div className={m.donut} style={{ left: `${(RING.x - 70) / 12.8}%`, top: `${(RING.y - 70) / 8}%`, width: `${140 / 12.8}%`, height: `${140 / 8}%` }}>
             <span className={m.donutShadow} />
-            {[0.25, 0.5, 0.75].map((z) => <span key={z} className={m.rim} style={{ "--z": z } as V} />)}
-            <svg viewBox={`${RING.x - 70} ${RING.y - 70} 140 140`} className={m.donutTop}><Ring h={h0} /><RingCentre h={h0} /></svg>
+            <span className={m.rim} />
+            <svg viewBox={`${RING.x - 70} ${RING.y - 70} 140 140`} className={m.donutTop}><Ring h={h0} ink={screenTone} /><RingCentre h={h0} /></svg>
           </div>
         </>
       )}

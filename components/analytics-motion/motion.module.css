@@ -18,11 +18,12 @@
 .panel span { margin-left: auto; font-size: 13px; color: #9fb0c8; }
 
 /* ───── Whole dashboard live: donut, percentages, breakdown ───── */
+.percents, .breakdown { filter: none; }
 .percents { inset: auto; left: 83.125%; top: 39%; width: 6.25%; height: 14.75%; transform: translateZ(0.8px); }
 .breakdown { inset: auto; left: 54.6875%; top: 64%; width: 16.5625%; height: 24.25%; transform: translateZ(0.8px); }
 /* The donut rises last and least: support for the bars, not a second act. */
 .donut { position: absolute; transform-style: preserve-3d; --lift: clamp(0, calc(var(--bo, 0) * 2 - 1), 1); --high: calc(var(--u) * 20px); }
 .donutTop { position: absolute; inset: 0; width: 100%; height: 100%; opacity: min(1, calc(var(--bo, 0) * 14)); transform: translateZ(calc(1px + var(--lift) * var(--high))); }
 /* outer radius 67 and ring width 24, in the 140-unit box */
-.rim { position: absolute; inset: 2.2%; border-radius: 50%; border: calc(var(--u) * 23.6px) solid #1c3558; opacity: min(1, calc(var(--lift) * 8)); transform: translateZ(calc(0.9px + var(--lift) * var(--high) * var(--z))); }
+.rim { position: absolute; inset: 2.2%; border-radius: 50%; border: calc(var(--u) * 23.6px) solid #1c3558; opacity: min(1, calc(var(--lift) * 8)); transform: translateZ(calc(0.9px + var(--lift) * var(--high) * 0.5)); }
 .donutShadow { position: absolute; inset: 2.2%; border-radius: 50%; border: calc(var(--u) * 24px) solid rgba(2, 6, 15, 0.5); opacity: calc(var(--lift) * 0.8); transform: translateZ(0.7px) translate(5%, 7%); }
