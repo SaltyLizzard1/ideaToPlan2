@@ -1,7 +1,7 @@
 # Homepage: recorded creative requirements
 
-Recorded 23 December 2026 from Liz's brief. **Not implemented.** They wait until the
-optimized five-display carousel has been validated on the Lenovo X1 Carbon and Samsung S26 Ultra.
+Recorded 23 December 2026 from Liz's brief. **Built and awaiting creative approval** on
+`/prototype/analytics-lab/carousel-refined`. See HOMEPAGE_RENDERING_DECISION.md for the performance record.
 
 Constraints that apply to both: no Blender, no WebGL conversion at this stage, no production
 deployment or merge, no unrelated refactoring, approved prototype and benchmark baseline preserved.
