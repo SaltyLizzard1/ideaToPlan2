@@ -1,0 +1,29 @@
+import type { Metadata } from "next";
+import "@fontsource-variable/outfit/wght.css";
+import s from "@/components/exhibit/exhibit.module.css";
+import l from "@/components/analytics-lab/lab.module.css";
+import BenchHome from "@/components/analytics-lab/BenchHome";
+
+// Isolated renderer comparison for the QYLAT Analytics display. Never indexed.
+// To remove it: delete app/prototype/analytics-lab, components/analytics-lab and the "three" packages.
+export const metadata: Metadata = { title: "Renderer comparison | IdeaToPlan", robots: { index: false, follow: false, nocache: true } };
+
+export default function LabHome() {
+  return (
+    <main className={s.page} style={{ minHeight: "100vh" }}>
+      <div className={l.panel}>
+        <h1>QYLAT Analytics: CSS and WebGL compared</h1>
+        <p>One display, the same animation, drawn three ways. Look at each one first, then run the benchmark.</p>
+        <ul>
+          <li><a href="/prototype/analytics-lab/css">Current CSS</a>: the approved display, unchanged</li>
+          <li><a href="/prototype/analytics-lab/css-optimized">Optimized CSS</a>: same technique, avoidable work removed</li>
+          <li><a href="/prototype/analytics-lab/webgl">WebGL</a>: Three.js, loaded after the page is readable</li>
+          <li><a href="/prototype/exhibit-3d">Full CSS carousel</a>: the approved five-display prototype, for reference</li>
+        </ul>
+        <h2>Benchmark</h2>
+        <p>Plug in the device, close other tabs, and leave the page alone while it runs. It opens each version in turn and comes back here with a table. All screens use synthetic data.</p>
+        <BenchHome />
+      </div>
+    </main>
+  );
+}
