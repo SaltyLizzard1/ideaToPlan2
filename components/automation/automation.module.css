@@ -1,0 +1,18 @@
+/*
+ * Both layers are painted at twice their size and halved: in the tilted screen
+ * the browser otherwise paints them too coarsely. The live drawing appears over
+ * an identical one before the sheet hides what is underneath, so nothing flashes.
+ */
+.sheet, .live { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.sheet {
+  width: 200%; height: 176.5%; overflow: hidden;
+  filter: saturate(1.25) brightness(1.12);
+  opacity: clamp(0, calc((var(--bo, 0) - 0.025) * 20), 1);
+  transform: translateZ(0.5px) scale(0.5);
+}
+.sheet > svg {
+  display: block; width: 100%; height: auto;
+  mask-image: linear-gradient(90deg, transparent, #000 1.4%, #000 94%, transparent 98.5%), linear-gradient(#000 86.8%, transparent 88.2%);
+  mask-composite: intersect;
+}
+.live { left: 1.5625%; top: 15%; width: 193.75%; height: 130%; overflow: visible; opacity: min(1, calc(var(--bo, 0) * 40)); transform: translateZ(1px) scale(0.5); }

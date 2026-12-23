@@ -21,15 +21,16 @@ function AnalyticsOut({ run, set, onRefresh }: { run: boolean; set: number; onRe
 }
 
 /** The optimized carousel with the refined demonstrations. The engine is shared and unchanged. */
-type Analytics = { screen: ReactNode; breakout: (run: boolean, playing: boolean) => ReactNode };
+type Demo = { screen: ReactNode; breakout: (run: boolean, playing: boolean) => ReactNode };
 
-export default function RefinedCarousel({ analytics }: { analytics?: Analytics } = {}) {
+export default function RefinedCarousel({ analytics, n8n }: { analytics?: Demo; n8n?: Demo } = {}) {
   const [set, setSet] = useState(0);
   const refresh = useMemo(() => () => setSet((n) => (n + 1) % SETS.length), []);
   const kit = useMemo<Kit>(() => ({
-    screens: { analytics: analytics?.screen ?? <AnalyticsScreenRefined set={set} /> },
+    screens: { analytics: analytics?.screen ?? <AnalyticsScreenRefined set={set} />, ...(n8n ? { n8n: n8n.screen } : {}) },
     breakouts: { analytics: analytics?.breakout ?? ((run) => <AnalyticsOut run={run} set={set} onRefresh={refresh} />),
+      ...(n8n ? { n8n: n8n.breakout } : {}),
       media: () => <MediaBreakoutRefined />, planning: () => <PlanningBreakoutRefined />, qylat: () => <QylatBreakoutRefined /> },
-  }), [set, refresh, analytics]);
+  }), [set, refresh, analytics, n8n]);
   return <OptimizedCarousel kit={kit} />;
 }
