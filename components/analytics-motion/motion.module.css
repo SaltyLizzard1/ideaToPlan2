@@ -33,6 +33,16 @@
 .bars { width: 96.875%; height: 49%; transform: translateZ(1px) scale(0.5); }
 .line.fine { width: 100%; height: 29%; transform: translateZ(0.8px) scale(0.5); }
 .donutTop { inset: auto; left: 0; top: 0; width: 200%; height: 200%; transform-origin: 0 0; transform: translateZ(0.8px) scale(0.5); }
+/* All still parts, down to the last row of text. Below it the label at the foot of the screen must stay readable. */
+.sheet { inset: auto; left: 0; top: 0; width: 200%; height: 176.5%; overflow: hidden; transform-origin: 0 0; transform: translateZ(0.5px) scale(0.5); }
+/* Faded at the sides so the light along the screen's edge shows through. No text is that far out. */
+.sheet > svg {
+  display: block; width: 100%; height: auto;
+  mask-image: linear-gradient(90deg, transparent, #000 1.4%, #000 89%, transparent 96.5%), linear-gradient(#000 86.8%, transparent 88.2%);
+  mask-composite: intersect;
+}
+.breakdown { width: 33.125%; height: 48.5%; transform-origin: 0 0; transform: translateZ(0.8px) scale(0.5); }
+.percents { width: 12.5%; height: 29.5%; transform-origin: 0 0; transform: translateZ(0.8px) scale(0.5); }
 /* The live parts fade in over identical ones before the panel behind them does, so nothing dims or flashes. */
 .bars, .line.fine, .donutTop, .percents, .breakdown { opacity: min(1, calc(var(--bo, 0) * 40)); }
 .covers { opacity: clamp(0, calc((var(--bo, 0) - 0.025) * 20), 1); }

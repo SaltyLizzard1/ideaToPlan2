@@ -62,7 +62,8 @@ The bars (`bars.tsx`) are now drawn as one SVG with a front, side and top in fla
 edge. Neither uses separate CSS 3D faces. The bars, line and donut are painted at twice their size and halved, because
 the browser painted them too coarsely in the tilted screen.
 
-Analytics hold, test machine without a graphics chip, four runs each: baseline 34.2 fps, B 28.5, live 37.3. Not
+Analytics hold, test machine without a graphics chip, four runs each: baseline 28.2 fps, B 23.7, live 27.8 (absolute
+figures vary between sessions; compare only within one). Not
 measured on either device.
 
 Before launch, remove what the choice made redundant: study A, the lab routes and the single-refresh chart in

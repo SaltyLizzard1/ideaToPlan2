@@ -177,7 +177,10 @@ export function LiveBreakout({ k, variant, playing, onSettle }: { k: number; var
   const h0 = heightsOf(k0);
   return (
     <div ref={root} className={d.breakout} aria-hidden="true">
-      <svg viewBox="0 0 1280 800" className={`${m.layer} ${m.ground} ${study.whole ? m.covers : ""}`}><Ground />{study.whole && <><ShareGround /><BreakdownGround raised /></>}</svg>
+      {study.whole
+        // The still parts of the whole screen again, sharp: text painted in the tilted screen comes out soft.
+        ? <div className={`${m.layer} ${m.sheet} ${m.covers}`}><AnalyticsScreenRefined set={0} nav={<NavIcons />} chart={<Ground />} share={<ShareGround />} breakdown={<BreakdownGround />} /></div>
+        : <svg viewBox="0 0 1280 800" className={`${m.layer} ${m.ground}`}><Ground /></svg>}
       {study.whole && (
         <>
           <svg viewBox="1064 312 80 118" className={`${m.layer} ${m.percents}`}><SharePercents h={h0} /></svg>

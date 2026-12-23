@@ -49,8 +49,8 @@ export const ShareGround = () => (
   </g>
 );
 export const SharePercents = ({ h }: { h: number[] }) => <g>{shares(h).percents.map((v, i) => <T key={i} data={`share${i}`} x={1124} y={336 + i * 26} size={16} o={0.95} w={600} anchor="end">{`${v}%`}</T>)}</g>;
-/** The ring's drawn thickness, from its foot to its face, leaning the way the bars do. */
-const EDGE = [[-7.5, -6, -0.62], [-5, -4, -0.58], [-2.5, -2, -0.54]];
+/** The ring's side, swept from its foot to its face in one flat shade so its edges stay sharp, as on the bars. */
+const SWEEP = [6, 5, 4, 3, 2, 1].map((k) => [-1.35 * k, -1.08 * k]);
 /**
  * Always begins at twelve o'clock: parts grow and shrink, the ring never turns.
  * It looks raised but never rises: the edge is part of the drawing, so the
@@ -58,18 +58,20 @@ const EDGE = [[-7.5, -6, -0.62], [-5, -4, -0.58], [-2.5, -2, -0.54]];
  */
 export function Ring({ h, ink = flat }: { h: number[]; ink?: Ink }) {
   const { parts } = shares(h);
-  const ring = (dx: number, dy: number, shade: number) => (
-    <g key={dx} transform={`translate(${dx} ${dy})`}>
-      {PLATFORMS.map((p, i) => (
-        <circle key={p.name} data-arc cx={RING.x} cy={RING.y} r={RING.r} fill="none" stroke={ink(shade ? tone(p.color, shade) : p.color)} strokeWidth={RING.w} pathLength={1} strokeDasharray={arc(parts[i])} strokeDashoffset={-parts.slice(0, i).reduce((a, b) => a + b, 0)} transform={`rotate(-90 ${RING.x} ${RING.y})`} />
-      ))}
+  const ring = (dx: number, dy: number, shade: number, wide = RING.w) => (
+    <g key={`${dx} ${dy}`} transform={`translate(${dx} ${dy})`}>
+      {PLATFORMS.map((p, i) => {
+        const c = ink(p.color);
+        return <circle key={p.name} data-arc cx={RING.x} cy={RING.y} r={RING.r} fill="none" stroke={shade ? tone(c, shade) : c} strokeWidth={wide} pathLength={1} strokeDasharray={arc(parts[i])} strokeDashoffset={-parts.slice(0, i).reduce((x, y) => x + y, 0)} transform={`rotate(-90 ${RING.x} ${RING.y})`} />;
+      })}
     </g>
   );
   return (
     <g>
-      {[[34, 0.12], [29, 0.2], [24, 0.3]].map(([w, o]) => <circle key={w} cx={RING.x + 3} cy={RING.y + 5} r={RING.r} fill="none" stroke="#02060F" strokeOpacity={o} strokeWidth={w} />)}
-      {EDGE.map(([dx, dy, shade]) => ring(dx, dy, shade))}
-      {ring(0, 0, 0)}
+      <circle cx={RING.x + 3} cy={RING.y + 3} r={RING.r} fill="none" stroke="#02060F" strokeOpacity="0.45" strokeWidth={RING.w} />
+      {SWEEP.map(([dx, dy]) => ring(dx, dy, -0.58))}
+      {ring(0, 0, 0.55, RING.w + 2)}
+      {ring(0, 0.001, 0, RING.w - 0.6)}
     </g>
   );
 }
@@ -84,11 +86,10 @@ export const RingCentre = ({ h }: { h: number[] }) => (
 const LONG = 134;
 /** Bar length as a part of a fixed scale of 5,500 people. */
 export const reach = (total: number) => Math.min(1, total / 550);
-/** Raised, it covers only the values underneath: the label at the foot of the screen must stay readable on a phone. */
-export const BreakdownGround = ({ raised = false }) => (
+export const BreakdownGround = () => (
   <g>
-    {raised ? <rect x="612" y="512" width="300" height="194" fill="#0E1D35" /> : <rect x="600" y="458" width="324" height="312" rx="14" fill="#0E1D35" stroke={INK} strokeOpacity="0.06" />}
-    {!raised && <T x={620} y={490} size={16} o={0.92} w={600}>Five-week total</T>}
+    <rect x="600" y="458" width="324" height="312" rx="14" fill="#0E1D35" stroke={INK} strokeOpacity="0.06" />
+    <T x={620} y={490} size={16} o={0.92} w={600}>Five-week total</T>
     {PLATFORMS.map((p, i) => (
       <g key={p.name}>
         <T x={620} y={536 + i * 52} size={15} o={0.85}>{p.name}</T>
