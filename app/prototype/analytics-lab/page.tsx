@@ -16,7 +16,7 @@ export default function LabHome() {
         <h2>Analytics motion studies</h2>
         <ul>
           <li><a href="/prototype/analytics-lab/analytics-motion/a">A, controlled live analytics</a> (<a href="/prototype/analytics-lab/carousel-motion/a">in the carousel</a>)</li>
-          <li><a href="/prototype/analytics-lab/analytics-motion/b">B, cinematic data visualization</a> (<a href="/prototype/analytics-lab/carousel-motion/b">in the carousel</a>)</li>
+          <li><a href="/prototype/analytics-lab/analytics-motion/b">B, cinematic data visualization</a>, chosen (<a href="/prototype/analytics-lab/carousel-motion/b">in the carousel</a>)</li>
         </ul>
         <h2>Five displays</h2>
         <ul>

@@ -7,8 +7,12 @@ import type { Variant } from "./sequence";
 import { LiveBreakout, LiveScreen } from "./AnalyticsLive";
 
 /** The refined carousel with one motion study on the Analytics display. Nothing else differs. */
-export default function CarouselWithMotion({ variant }: { variant: Variant }) {
+export function MotionCarousel({ variant }: { variant: Variant }) {
   const [k, setK] = useState(0);
+  return <RefinedCarousel analytics={{ screen: <LiveScreen k={k} variant={variant} />, breakout: (_run, playing) => <LiveBreakout k={k} variant={variant} playing={playing} onSettle={setK} /> }} />;
+}
+
+export default function CarouselWithMotion({ variant }: { variant: Variant }) {
   const [bench, setBench] = useState(false);
   useEffect(() => {
     requestAnimationFrame(() => performance.mark("lab-ready"));
@@ -16,7 +20,7 @@ export default function CarouselWithMotion({ variant }: { variant: Variant }) {
   }, []);
   return (
     <>
-      <RefinedCarousel analytics={{ screen: <LiveScreen k={k} variant={variant} />, breakout: (_run, playing) => <LiveBreakout k={k} variant={variant} playing={playing} onSettle={setK} /> }} />
+      <MotionCarousel variant={variant} />
       {bench && <Bench id={`carousel-motion-${variant}`} />}
     </>
   );

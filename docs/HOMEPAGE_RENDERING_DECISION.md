@@ -41,6 +41,18 @@ One display (QYLAT Analytics):
 - About 8 to 9% of refreshes are missed while displays move: optimized on the Lenovo, lite on the Samsung.
   They are mostly single skipped frames. The cause is not known.
 
+## Analytics motion
+
+Liz chose study **B, cinematic data visualization**, on 23 December 2026. It is now the Analytics animation in
+`/carousel-refined`. One synthetic sequence (`components/analytics-motion/sequence.ts`) drives the bars, the weekly
+total line and the printed total. Study A stays at `/analytics-motion/a` for reference.
+
+On a test machine without a graphics chip, the Analytics hold ran at 25.7 fps with B and 30.6 fps in the optimized
+baseline; the whole carousel showed no difference. **B has not been measured on the Lenovo or Samsung.**
+
+Before launch, remove what the choice made redundant: study A, the lab routes and the single-refresh chart in
+`components/carousel-refined/AnalyticsRefined.tsx`.
+
 ## Outstanding validation
 
 - [ ] Samsung S26 Ultra: one clean run of the optimized carousel, during launch testing. The earlier run stopped
