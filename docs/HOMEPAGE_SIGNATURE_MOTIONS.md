@@ -24,7 +24,7 @@ orchestration engine: nine glass modules with ports, curved cables and one elect
 **What is evidence and what is illustration.** The stages, their order, the single correction and the required approval
 are those of the live workflows, read on 23 December 2026 and not changed: "Full Pipeline v2 with order gate" and "Plan
 Approval and Delivery". The run itself (one unsupported claim, the timings, the approval) is an illustration, and the
-screen says "Illustrative run of the live workflow". It is not a recording.
+screen says "Illustrative run, based on a real workflow". It is not a recording or a copy of the production workflow.
 
 Files: `components/automation/engine.ts` (everything as a function of time and lift) and `Automation.tsx`. The pulse moves
 only when the run does. Plays once per visit; pausing or leaving finishes it quickly. Lite and reduced motion show the
@@ -33,6 +33,13 @@ finished run.
 **Longer hold.** The run lasts about 9 seconds, so this display stays in front 5.2 seconds longer than the others. The
 carousel takes an optional `linger`; without it the timing is the baseline's (measured: other displays unchanged).
 
+**Two levels of information.** Each module names the business function, then the technology under it. Every technology and
+node type was read from the workflows or this repository; the sources are listed in `engine.ts`. The panel names the n8n
+node type at work.
+
+**Brand marks.** None is drawn. `components/automation/brands.ts` has slots for official files (n8n, Stripe, Perplexity,
+Claude, Gmail); until they are added, names appear as text with neutral technical icons. The slots were tested with our own logo.
+
 **Performance**, test machine without a graphics chip. While n8n is out during autoplay, two runs each: baseline
-36.0 fps, this 29.2. Whole carousel, one run each: laptop 30.2 and 30.6, phone 59.8 and 59.7.
-Giving the pulse its own layer did not help (28.6), so it was not kept. Not measured on the Lenovo or Samsung.
+31.7 fps, this 25.4. Whole carousel, one run each: laptop 27.9 and 29, phone 59.8 and 59.9. Not
+measured on the Lenovo or Samsung.

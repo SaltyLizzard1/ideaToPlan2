@@ -22,22 +22,33 @@ export const ROLE: Record<Role, { color: string; label: string }> = {
 };
 export const OK = "#4FE0A0";
 export const BAD = "#FF6B5E";
-export const W = 216;
-export const H = 104;
+export const W = 228;
+export const H = 124;
 const R = 14;
-const COL = [44, 366, 688, 1010], ROW = [104, 336, 540];
-export const NODES: { id: NodeId; x: number; y: number; label: string; sub: string; role: Role }[] = [
-  { id: "order", x: COL[0], y: ROW[0], label: "Order", sub: "Order verified", role: "logic" },
-  { id: "research", x: COL[1], y: ROW[0], label: "Research", sub: "AI + live web", role: "ai" },
-  { id: "figures", x: COL[2], y: ROW[0], label: "Figures", sub: "Computed in code", role: "logic" },
-  { id: "write", x: COL[3], y: ROW[0], label: "Write", sub: "AI drafts the plan", role: "ai" },
-  { id: "validate", x: COL[0], y: ROW[1], label: "Validate", sub: "AI checks claims", role: "ai" },
-  { id: "route", x: COL[1], y: ROW[1], label: "Route", sub: "Pass or correct", role: "logic" },
-  { id: "approve", x: COL[2], y: ROW[1], label: "Approval", sub: "A person decides", role: "human" },
-  { id: "deliver", x: COL[3], y: ROW[1], label: "Deliver", sub: "PDF by email", role: "done" },
-  { id: "correct", x: 184, y: ROW[2], label: "Correct", sub: "AI revises the claim", role: "ai" },
+const COL = [40, 364, 688, 1012], ROW = [82, 300, 516];
+/**
+ * Two levels on every module: what the business gets, then how it is built.
+ * The second line was read from the workflows, not assumed:
+ *   Stripe      app/api/stripe-webhook verifies the payment, then calls the n8n Webhook node
+ *   Perplexity  HTTP Request nodes "Growth Research" and "Market Research" (through OpenRouter)
+ *   Brave       HTTP Request node "Brave Search"
+ *   JavaScript  Code node "Compute Financials"
+ *   Claude      LLM Chain and HTTP Request nodes for writing, review and revision (through OpenRouter)
+ *   IF          "Needs Revision"
+ *   Gmail       "Approval Email" (operation: send and wait) and "Send to Customer"
+ * `kind` is the n8n node type that does the stage's work.
+ */
+export const NODES: { id: NodeId; x: number; y: number; title: [string, string]; tech: string; kind: string; role: Role }[] = [
+  { id: "order", x: COL[0], y: ROW[0], title: ["Order", "Verification"], tech: "Stripe · Webhook", kind: "Webhook node", role: "logic" },
+  { id: "research", x: COL[1], y: ROW[0], title: ["Intelligent", "Research"], tech: "Perplexity · Brave Search", kind: "HTTP Request node", role: "ai" },
+  { id: "figures", x: COL[2], y: ROW[0], title: ["Financial", "Calculations"], tech: "Code · JavaScript", kind: "Code node", role: "logic" },
+  { id: "write", x: COL[3], y: ROW[0], title: ["Generate", "Plan"], tech: "Claude · OpenRouter", kind: "LLM Chain node", role: "ai" },
+  { id: "validate", x: COL[0], y: ROW[1], title: ["Quality", "Assurance"], tech: "Claude · Code checks", kind: "HTTP Request node", role: "ai" },
+  { id: "route", x: COL[1], y: ROW[1], title: ["Conditional", "Routing"], tech: "IF · True / False", kind: "IF node", role: "logic" },
+  { id: "approve", x: COL[2], y: ROW[1], title: ["Human", "Approval"], tech: "Gmail · Send and Wait", kind: "Gmail node", role: "human" },
+  { id: "deliver", x: COL[3], y: ROW[1], title: ["Document", "Delivery"], tech: "PDF · Gmail", kind: "Gmail node", role: "done" },
+  { id: "correct", x: 190, y: ROW[2], title: ["Revise &", "Revalidate"], tech: "Claude · Revision loop", kind: "HTTP Request node", role: "ai" },
 ];
-const node = (id: NodeId) => NODES.find((n) => n.id === id)!;
 
 /* ───── Connections ───── */
 type P = [number, number];
@@ -46,15 +57,15 @@ const mid = ROW[0] + H / 2, low = ROW[1] + H / 2, turn = (ROW[0] + H + ROW[1]) /
 const line = (a: P, b: P): Cubic => [a, [a[0] + (b[0] - a[0]) / 3, a[1] + (b[1] - a[1]) / 3], [a[0] + ((b[0] - a[0]) * 2) / 3, a[1] + ((b[1] - a[1]) * 2) / 3], b];
 /** A shallow S, so even neighbours are joined by a cable rather than a rule. */
 const cable = (a: P, b: P, sag: number): Cubic => [a, [a[0] + 46, a[1] + sag], [b[0] - 46, b[1] - sag], b];
-const right = COL[3] + W, dip = 440;
+const right = COL[3] + W, dip = ROW[1] + H;
 const ROUTES: Record<string, { parts: Cubic[]; color: string }> = {
   "order-research": { parts: [cable([COL[0] + W, mid], [COL[1], mid], 16)], color: ROLE.logic.color },
   "research-figures": { parts: [cable([COL[1] + W, mid], [COL[2], mid], -16)], color: ROLE.logic.color },
   "figures-write": { parts: [cable([COL[2] + W, mid], [COL[3], mid], 16)], color: ROLE.logic.color },
   "write-validate": { parts: [[[right, mid], [1276, mid], [1276, turn], [right - 40, turn]], line([right - 40, turn], [COL[0] + 40, turn]), [[COL[0] + 40, turn], [-4, turn], [-4, low], [COL[0], low]]], color: ROLE.logic.color },
   "validate-route": { parts: [cable([COL[0] + W, low], [COL[1], low], -16)], color: ROLE.logic.color },
-  "route-correct": { parts: [[[474, dip], [474, 548], [462, 592], [184 + W, 592]]], color: BAD },
-  "correct-validate": { parts: [[[184, 592], [124, 592], [112, 548], [112, dip]]], color: ROLE.ai.color },
+  "route-correct": { parts: [[[478, dip], [478, 534], [466, 578], [190 + W, 578]]], color: BAD },
+  "correct-validate": { parts: [[[190, 578], [126, 578], [112, 534], [112, dip]]], color: ROLE.ai.color },
   "route-approve": { parts: [cable([COL[1] + W, low], [COL[2], low], 16)], color: ROLE.human.color },
   "approve-deliver": { parts: [cable([COL[2] + W, low], [COL[3], low], -16)], color: OK },
 };
@@ -126,7 +137,7 @@ const STATUS: [number, string, string, Role][] = [
   [DELIVERED, "Delivered", OK, "done"],
 ];
 export const CHECKS = [["Sources", first.from + 200 * PACE], ["Figures", first.from + 380 * PACE], ["Claims", FLAGGED]] as const;
-export const PANEL = { x: 540, y: 512, w: 686, h: 132 };
+export const PANEL = { x: 556, y: 516, w: 684, h: 124 };
 
 /* ───── Shapes ───── */
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
@@ -233,6 +244,8 @@ export function frame(t: number, bo: number, raised: boolean): Record<string, At
 
   const [, text, hue, role] = STATUS.filter(([a]) => t >= a).pop()!;
   f.status = { text, fill: ink(hue || "#F4F5F7") };
+  const busy = RUN.filter((k): k is Timed & { node: NodeId } => "node" in k && t >= k.from).pop()!;
+  f.kind = { text: NODES.find((k) => k.id === busy.node)!.kind };
   f.role = { text: ROLE[role].label, fill: ink(ROLE[role].color) };
   f["panel-edge"] = { stroke: ink(hue || ROLE[role].color) };
   CHECKS.forEach(([name, when], i) => {
