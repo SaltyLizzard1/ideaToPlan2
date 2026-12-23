@@ -43,6 +43,9 @@ const BREAKOUT: Record<AppId, ReactNode> = {
   qylat: <QylatBreakout />,
 };
 
+/** Optional replacements for a display's drawing and breakout. Without one, this is the benchmark baseline. */
+export type Kit = { screens: Partial<Record<AppId, ReactNode>>; breakouts: Partial<Record<AppId, (run: boolean) => ReactNode>> };
+
 const ORDER: AppId[] = ["analytics", "media", "qylat", "planning", "n8n"];
 const APPS: FeaturedApp[] = ORDER.map((id) => ALL_APPS.find((a) => a.id === id)!);
 
@@ -103,7 +106,7 @@ const step = (v: number, n: number) => Math.round(v * n) / n;
 /* ───────────── One window ───────────── */
 
 function Slide({
-  app, index, position, yaw, pitch, bo, rev, lean, geo, box, active, out, run, bare, onSelect,
+  app, index, position, yaw, pitch, bo, rev, lean, geo, box, active, out, run, bare, kit, onSelect,
 }: {
   app: FeaturedApp;
   index: number;
@@ -122,6 +125,7 @@ function Slide({
   out: boolean;
   run: boolean;
   bare: boolean;
+  kit?: Kit;
   onSelect: (i: number) => void;
 }) {
   const offset = useTransform(position, (p) => wrap(index - p));
@@ -176,7 +180,7 @@ function Slide({
                     <video ref={videoRef} src={app.recording.src} poster={app.recording.poster} muted loop playsInline preload="metadata" />
                   ) : (
                     <>
-                      {PLACEHOLDER[app.id]}
+                      {kit?.screens[app.id] ?? PLACEHOLDER[app.id]}
                       <span className={s.note}>Temporary illustration · recording pending</span>
                     </>
                   )}
@@ -190,7 +194,7 @@ function Slide({
           </motion.div>
           {out && box && (
             <motion.div className={c.breakoutBox} data-breakout={app.id} style={{ left: box.screen.x, top: box.screen.y, width: box.screen.w, height: box.screen.h, "--u": box.u, "--bo": bo } as unknown as CSSProperties}>
-              {app.id === "n8n" ? <N8nBreakoutOnce run={run} /> : BREAKOUT[app.id]}
+              {kit?.breakouts[app.id] ? kit.breakouts[app.id]!(run) : app.id === "n8n" ? <N8nBreakoutOnce run={run} /> : BREAKOUT[app.id]}
             </motion.div>
           )}
         </div>
@@ -208,7 +212,7 @@ function Slide({
 
 type Fx = "auto" | "full" | "lite";
 
-export default function OptimizedCarousel() {
+export default function OptimizedCarousel({ kit }: { kit?: Kit } = {}) {
   const regionRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -609,6 +613,7 @@ export default function OptimizedCarousel() {
                 out={i === owner}
                 run={i === owner && run}
                 bare={bare}
+                kit={kit}
                 onSelect={(idx) => {
                   if (dragged.current) return;
                   manual(() => select(idx), say(idx));

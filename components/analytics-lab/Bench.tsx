@@ -26,6 +26,7 @@ export const saveResults = (r: Result[]) => { try { sessionStorage.setItem(KEY, 
 /** Addresses for each test id. */
 export const PATHS: Record<string, string> = {
   css: "css?", "css-optimized": "css-optimized?", webgl: "webgl?", carousel: "carousel?fx=full&", "carousel-optimized": "carousel-optimized?fx=full&", "carousel-lite": "carousel-optimized?fx=lite&",
+  "carousel-refined": "carousel-refined?fx=full&", "carousel-refined-lite": "carousel-refined?fx=lite&",
 };
 export const testUrl = (id: string, hz: number, cycles: number | string, gl: string | null, rest: string[]) =>
   `/prototype/analytics-lab/${PATHS[id]}bench&hz=${hz}&cycles=${cycles}${gl ? `&gl=${gl}` : ""}&next=${rest.join(",")}`;
@@ -41,6 +42,12 @@ export default function Bench({ id }: { id: string }) {
     // Two cycles of a single display, or every display of the carousel once.
     const length = isCarousel ? (CAROUSEL_MS / 2) * cycles : CYCLE_MS * cycles;
     const hz = Number(q.get("hz")) || 60;
+    // A phone's screen timeout would stop the run, so ask to keep the screen on.
+    let lock: { release: () => Promise<void> } | null = null;
+    let lockNote = "";
+    const wl = (navigator as unknown as { wakeLock?: { request: (t: "screen") => Promise<{ release: () => Promise<void> }> } }).wakeLock;
+    if (wl) wl.request("screen").then((v) => { lock = v; }).catch((e) => { lockNote = `screen lock refused (${e?.name ?? "unknown"})`; });
+    else lockNote = "screen lock not supported";
     let raf = 0, hidden = false, loaf = 0, lcp = 0;
     const seen = PerformanceObserver.supportedEntryTypes ?? [];
     const obs: PerformanceObserver[] = [];
@@ -95,7 +102,7 @@ export default function Bench({ id }: { id: string }) {
           mainMs: isLab && labStats.frames ? +(labStats.workMs / labStats.frames).toFixed(2) : null, loafMs: seen.includes("long-animation-frame") ? Math.round(loaf / secs) : null,
           heapMB: mem ? Math.round(mem.usedJSHeapSize / 1048576) : null, textureMB: labStats.textureMB ? Math.round(labStats.textureMB) : null,
           gpuMs: g.length ? +(g.slice().sort((a, b) => a - b)[g.length >> 1]).toFixed(2) : null, elements: document.querySelectorAll("*").length,
-          note: [hidden ? "INVALID: tab was hidden" : "", paused ? "INVALID: rotation was paused" : "", labStats.fallback].filter(Boolean).join("; "), viewport: `${innerWidth}x${innerHeight} @${devicePixelRatio}`, hz, gpu: gpuName(), ua: navigator.userAgent,
+          note: [hidden ? "INVALID: tab was hidden" : "", paused ? "INVALID: rotation was paused" : "", lockNote, labStats.fallback].filter(Boolean).join("; "), viewport: `${innerWidth}x${innerHeight} @${devicePixelRatio}`, hz, gpu: gpuName(), ua: navigator.userAgent,
         };
         saveResults([...readResults(), result]);
         (window as unknown as { __labResult: Result }).__labResult = result;
@@ -107,7 +114,7 @@ location.href = n ? testUrl(n, hz, cycles, q.get("gl"), rest) : "/prototype/anal
       };
       raf = requestAnimationFrame(tick);
     }, 1500);
-    return () => { clearTimeout(begin); cancelAnimationFrame(raf); obs.forEach((o) => o.disconnect()); document.removeEventListener("visibilitychange", vis); };
+    return () => { lock?.release().catch(() => {}); clearTimeout(begin); cancelAnimationFrame(raf); obs.forEach((o) => o.disconnect()); document.removeEventListener("visibilitychange", vis); };
   }, [id]);
   return (
     <>

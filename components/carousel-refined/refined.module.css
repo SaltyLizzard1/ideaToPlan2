@@ -1,0 +1,28 @@
+/* Refinements on top of the optimized carousel. Same rules: nothing on a 3D
+   container that would flatten it, and motion only through transforms. */
+
+/* ───── Analytics ───── */
+/* A clean copy of the chart, without bars, behind the raised ones. */
+.ground { position: absolute; inset: 0; width: 100%; height: 100%; transform: translateZ(0.5px); opacity: min(1, calc(var(--bo, 0) * 14)); filter: saturate(1.25) brightness(1.12); }
+/* Square, solid and without glow, so each bar keeps its own outline. */
+.bar { transform-origin: center bottom; transition: transform 0.85s cubic-bezier(0.45, 0, 0.2, 1); }
+.bar .cap { opacity: 1; border-radius: 0; box-shadow: none; }
+.total { transition: d 0.95s cubic-bezier(0.45, 0, 0.2, 1) 0.15s; }
+.totalEnd { transition: transform 0.95s cubic-bezier(0.45, 0, 0.2, 1) 0.15s; }
+
+/* ───── A raised panel that carries its own content ───── */
+.panel { position: absolute; inset: 0; opacity: min(1, calc(var(--bk, 0) * 6)); transform: translateZ(calc(var(--bk, 0) * var(--dz))); overflow: hidden; }
+.panel svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.shadow { position: absolute; inset: 0; opacity: var(--bk, 0); transform: translateZ(0.6px); box-shadow: 0 calc(var(--u) * 10px) calc(var(--u) * 26px) rgba(2, 6, 15, 0.45); }
+
+/* Where a raised bar meets the chart: a soft shadow that ties it to the surface. */
+.contact { position: absolute; inset: 0; opacity: calc(var(--bk, 0) * 0.55); background: linear-gradient(90deg, #02060f, transparent); transform: translateZ(0.7px) translateX(35%) scaleX(1.5); }
+
+/* A phone's closer camera spreads depth sideways, so bars rise less there and stay apart. */
+@media (max-width: 899px) { .bar { --deep: 0.55; } }
+
+/* ───── IdeaToPlan: clears the sketched document behind the finished pages ───── */
+.sheet { position: absolute; background: #0f1f39; border-radius: calc(var(--u) * 6px); opacity: var(--bo, 0); transform: translateZ(0.4px); }
+
+/* ───── QYLAT: the illustration notice stays in front of the raised cards ───── */
+.noteAbove { transform: translateZ(calc(var(--bo, 0) * var(--u) * 52px)); z-index: 2; }

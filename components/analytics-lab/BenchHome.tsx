@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import l from "./lab.module.css";
 import { readResults, saveResults, testUrl, type Result } from "./Bench";
 
-const NAMES: Record<string, string> = { css: "Current CSS", "css-optimized": "Optimized CSS", webgl: "WebGL", carousel: "Carousel, current", "carousel-optimized": "Carousel, optimized", "carousel-lite": "Carousel, lite" };
+const NAMES: Record<string, string> = { css: "Current CSS", "css-optimized": "Optimized CSS", webgl: "WebGL", carousel: "Carousel, current", "carousel-optimized": "Carousel, optimized", "carousel-lite": "Carousel, lite", "carousel-refined": "Refined", "carousel-refined-lite": "Refined, lite" };
 const ROWS: [string, (r: Result) => string | number | null][] = [
   ["Frames per second", (r) => r.fps], ["Missed refreshes, %", (r) => r.missed], ["Frame gap, median ms", (r) => r.p50], ["Frame gap, 95th percentile ms", (r) => r.p95], ["Frame gap, 99th percentile ms", (r) => r.p99],
   ["Longest frame, ms", (r) => r.worst], ["Frames over 50 ms", (r) => r.over50], 
@@ -15,6 +15,7 @@ const ROWS: [string, (r: Result) => string | number | null][] = [
   ["JavaScript memory, MB", (r) => r.heapMB], ["Texture memory, MB (estimate)", (r) => r.textureMB], ["Page elements", (r) => r.elements], ["Notes", (r) => r.note],
 ];
 /** Rotates the order between rounds, so heat and caching do not always favour the same renderer. */
+const REFINED = [["carousel-optimized", "carousel-refined", "carousel-refined-lite"], ["carousel-refined-lite", "carousel-refined", "carousel-optimized"], ["carousel-refined", "carousel-optimized", "carousel-refined-lite"]];
 const CAROUSELS = [["carousel", "carousel-optimized", "carousel-lite"], ["carousel-lite", "carousel-optimized", "carousel"], ["carousel-optimized", "carousel", "carousel-lite"]];
 const ORDERS = [["css", "css-optimized", "webgl", "carousel"], ["webgl", "carousel", "css-optimized", "css"], ["css-optimized", "css", "carousel", "webgl"]];
 
@@ -48,7 +49,8 @@ export default function BenchHome() {
   };
   return (
     <>
-      <button type="button" className={l.run} onClick={() => start(CAROUSELS)} disabled={!!busy}>Test the carousels (about 3 minutes)</button>
+      <button type="button" className={l.run} onClick={() => start(REFINED)} disabled={!!busy}>Test the refined version (about 3 minutes)</button>
+      <button type="button" className={l.run} onClick={() => start(CAROUSELS)} disabled={!!busy}>Repeat the approved and optimized test (about 3 minutes)</button>
       <button type="button" className={l.run} onClick={() => start(ORDERS)} disabled={!!busy}>Repeat the earlier four (about 2.5 minutes)</button>
       {results.length > 0 && <button type="button" className={l.run} onClick={copy}>Copy results</button>}
       {results.length > 0 && <button type="button" className={l.run} onClick={() => { saveResults([]); setResults([]); }}>Clear</button>}

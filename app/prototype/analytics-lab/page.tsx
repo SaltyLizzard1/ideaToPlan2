@@ -15,7 +15,8 @@ export default function LabHome() {
         <h1>Homepage carousel: performance lab</h1>
         <h2>Five displays</h2>
         <ul>
-          <li><a href="/prototype/analytics-lab/carousel-optimized">Optimized carousel</a>: for review</li>
+          <li><a href="/prototype/analytics-lab/carousel-refined">Refined hero</a>: for review (<a href="/prototype/analytics-lab/carousel-refined?logo=replay">replay the logo entrance</a>)</li>
+          <li><a href="/prototype/analytics-lab/carousel-optimized">Optimized carousel</a>: the performance baseline</li>
           <li><a href="/prototype/exhibit-3d">Approved carousel</a>: unchanged, the baseline</li>
           <li><a href="/prototype/analytics-lab/carousel-optimized?fx=lite">Lite mode</a>: what slow devices receive</li>
         </ul>
