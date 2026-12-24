@@ -1,17 +1,28 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import { JOURNEY_LINGER_MS, JourneyBreakout, JourneyScreen } from "@/components/journey/Journey";
 import { LiveBreakout, LiveScreen } from "@/components/analytics-motion/AnalyticsLive";
 import { AUTOMATION_LINGER_MS, AutomationBreakout, AutomationScreen } from "@/components/automation/Automation";
 import { PLATFORM_LINGER_MS, PlatformBreakout, PlatformScreen } from "@/components/platform/Platform";
 import { RunwayBreakout, RunwayScreen } from "@/components/runway/Runway";
 import RefinedCarousel from "./RefinedCarousel";
 
-/** The hero with every signature motion built so far. */
 /** Proposed December 2026: one real tool, no customer activity, and wording about what was built. */
 const CONCEPT = { title: "Digital Product Development", value: "From first idea to working product.", evidence: "Self-initiated project: Quit Your Life and Travel" };
+/** The other proposal: one person's path through the site. */
+const JOURNEY = { ...CONCEPT, value: "Tools that help people decide and act." };
 
-export default function HeroCarousel({ concept = false }: { concept?: boolean }) {
+/** The hero with every signature motion built so far. */
+export default function HeroCarousel({ concept }: { concept?: "calculator" | "journey" }) {
+  const [walked, setWalked] = useState(false);
+  const later = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // The path returns to its first page once the display is well behind the front.
+  const walk = useCallback((done: boolean) => {
+    clearTimeout(later.current);
+    setWalked(done);
+    if (done) later.current = setTimeout(() => { if (!document.querySelector("[data-breakout=qylat]")) setWalked(false); }, 9000);
+  }, []);
   const [worked, setWorked] = useState(true);
   const [k, setK] = useState(0);
   const [done, setDone] = useState(true);
@@ -19,7 +30,9 @@ export default function HeroCarousel({ concept = false }: { concept?: boolean })
     <RefinedCarousel
       analytics={{ screen: <LiveScreen k={k} variant="live" />, breakout: (_run, playing) => <LiveBreakout k={k} variant="live" playing={playing} onSettle={setK} /> }}
       n8n={{ screen: <AutomationScreen done={done} />, breakout: (_run, playing) => <AutomationBreakout playing={playing} onDone={setDone} />, linger: AUTOMATION_LINGER_MS }}
-      qylat={concept
+      qylat={concept === "journey"
+        ? { screen: <JourneyScreen done={walked} />, breakout: (_run, playing) => <JourneyBreakout playing={playing} onDone={walk} />, copy: JOURNEY, linger: JOURNEY_LINGER_MS }
+        : concept
         ? { screen: <RunwayScreen done={worked} />, breakout: (_run, playing) => <RunwayBreakout playing={playing} onDone={setWorked} />, copy: CONCEPT }
         : { screen: <PlatformScreen />, breakout: (_run, playing) => <PlatformBreakout playing={playing} />, linger: PLATFORM_LINGER_MS }}
     />

@@ -1,0 +1,5 @@
+/* Visitors who will not see it play get the result, finished and flat. */
+.still { display: none; }
+:global([data-lite]) .still { display: inline; }
+:global([data-lite]) .moving { display: none; }
+@media (prefers-reduced-motion: reduce) { .still { display: inline; } .moving { display: none; } }

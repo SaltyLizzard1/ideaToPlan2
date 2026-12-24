@@ -58,6 +58,15 @@ the five-feature version. Default costs, buffers and the month-by-month formula 
 `components/LeapCalculator.tsx`; the $20,000 savings figure is an example and is labelled on screen. The proposed caption
 is an override (`copy` in the carousel kit); approved copy in `capabilities.ts` is unchanged.
 
+### Second concept: one person's path (24 December 2026, recommended, awaiting approval)
+
+Route `/prototype/analytics-lab/qylat-journey`; files `components/journey/`. Last question of "What's Stopping You", then
+the result, then the calculator that result links to. Checked in the QYLAT code: the Runway Builder result offers
+"Discover Your Idea" first and "Open the Leap Calculator" second; questions, wording and scoring are the site's own
+(`lib/leapTest.ts`), and the sixteen example answers are scored by the same rules at build time. Answers are not carried
+into the calculator. Booking is an outbound link to Cal.com, so no booking is shown. The live result card sits on near black;
+the display keeps it on the light page color. Playback for both concepts is shared in `components/runway/usePlayback.ts`.
+
 ## QYLAT website, first version: set aside (24 December 2026)
 
 Liz's direction: a bright, recognizable site, with five features emerging: Quiz (engagement), Calculator (custom tools),

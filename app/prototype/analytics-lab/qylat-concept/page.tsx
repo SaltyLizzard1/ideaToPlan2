@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "QYLAT concept for review | IdeaToPla
 export default function QylatConceptPage() {
   return (
     <LabShell inquiry logo={<LogoEntrance className={s.brand} markClass={s.mark} wordClass={s.word} />} talkClass={{ wide: r.talk, phone: `${r.talk} ${r.talkPhone}` }}>
-      <HeroCarousel concept />
+      <HeroCarousel concept="calculator" />
     </LabShell>
   );
 }
