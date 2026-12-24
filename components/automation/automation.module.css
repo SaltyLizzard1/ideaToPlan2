@@ -16,3 +16,5 @@
   mask-composite: intersect;
 }
 .live { left: 0; top: 8.75%; width: 200%; height: 155%; overflow: visible; opacity: min(1, calc(var(--bo, 0) * 40)); transform: translateZ(1px) scale(0.5); }
+/* A live drawing that also covers the top of the screen. */
+.whole { top: 0; height: 175%; }

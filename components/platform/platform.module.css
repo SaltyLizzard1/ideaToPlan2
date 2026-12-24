@@ -1,0 +1,6 @@
+/* The finished features, flat on the screen, for visitors who will not see them come out. */
+.still { display: none; }
+:global([data-lite]) .still { display: inline; }
+@media (prefers-reduced-motion: reduce) { .still { display: inline; } }
+/* The screen brightens what is on it; white cards are drawn for no filter. */
+.still { filter: brightness(0.893) saturate(0.8); }

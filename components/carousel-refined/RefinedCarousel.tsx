@@ -23,15 +23,15 @@ function AnalyticsOut({ run, set, onRefresh }: { run: boolean; set: number; onRe
 /** The optimized carousel with the refined demonstrations. The engine is shared and unchanged. */
 type Demo = { screen: ReactNode; breakout: (run: boolean, playing: boolean) => ReactNode; linger?: number };
 
-export default function RefinedCarousel({ analytics, n8n }: { analytics?: Demo; n8n?: Demo } = {}) {
+export default function RefinedCarousel({ analytics, n8n, qylat }: { analytics?: Demo; n8n?: Demo; qylat?: Demo } = {}) {
   const [set, setSet] = useState(0);
   const refresh = useMemo(() => () => setSet((n) => (n + 1) % SETS.length), []);
   const kit = useMemo<Kit>(() => ({
-    screens: { analytics: analytics?.screen ?? <AnalyticsScreenRefined set={set} />, ...(n8n ? { n8n: n8n.screen } : {}) },
+    screens: { analytics: analytics?.screen ?? <AnalyticsScreenRefined set={set} />, ...(n8n ? { n8n: n8n.screen } : {}), ...(qylat ? { qylat: qylat.screen } : {}) },
     breakouts: { analytics: analytics?.breakout ?? ((run) => <AnalyticsOut run={run} set={set} onRefresh={refresh} />),
       ...(n8n ? { n8n: n8n.breakout } : {}),
-      media: () => <MediaBreakoutRefined />, planning: () => <PlanningBreakoutRefined />, qylat: () => <QylatBreakoutRefined /> },
-    ...(n8n?.linger ? { linger: { n8n: n8n.linger } } : {}),
-  }), [set, refresh, analytics, n8n]);
+      media: () => <MediaBreakoutRefined />, planning: () => <PlanningBreakoutRefined />, qylat: qylat?.breakout ?? (() => <QylatBreakoutRefined />) },
+    linger: { ...(n8n?.linger ? { n8n: n8n.linger } : {}), ...(qylat?.linger ? { qylat: qylat.linger } : {}) },
+  }), [set, refresh, analytics, n8n, qylat]);
   return <OptimizedCarousel kit={kit} />;
 }

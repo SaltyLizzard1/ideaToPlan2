@@ -570,6 +570,7 @@ export default function OptimizedCarousel({ kit }: { kit?: Kit } = {}) {
         <motion.div
           ref={stageRef}
           className={`${s.stage} ${c.opt}`}
+          data-lite={lite ? "" : undefined}
           style={stageVars}
           tabIndex={0}
           aria-label="Use the left and right arrow keys to change application"

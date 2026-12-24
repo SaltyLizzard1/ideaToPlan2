@@ -149,7 +149,7 @@ export const PANEL = { x: COL[0], y: 571, w: inner - COL[0], h: 118 };
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const ramp = (t: number, a: number, b: number) => { const x = clamp((t - a) / (b - a)); return x * x * (3 - 2 * x); };
 const pop = (t: number, a: number) => { const x = clamp((t - a) / 280); return x === 0 ? 0 : 1 + 1.9 * (x - 1) ** 3 + 0.9 * (x - 1) ** 2; };
-const box = (x: number, y: number, w: number, h: number) => `M${n(x + R)} ${n(y)}h${w - 2 * R}a${R} ${R} 0 0 1 ${R} ${R}v${h - 2 * R}a${R} ${R} 0 0 1 -${R} ${R}h-${w - 2 * R}a${R} ${R} 0 0 1 -${R} -${R}v-${h - 2 * R}a${R} ${R} 0 0 1 ${R} -${R}z`;
+export const box = (x: number, y: number, w: number, h: number) => `M${n(x + R)} ${n(y)}h${w - 2 * R}a${R} ${R} 0 0 1 ${R} ${R}v${h - 2 * R}a${R} ${R} 0 0 1 -${R} ${R}h-${w - 2 * R}a${R} ${R} 0 0 1 -${R} -${R}v-${h - 2 * R}a${R} ${R} 0 0 1 ${R} -${R}z`;
 type Entry = "left" | "right" | "top";
 /** The side each module is entered from: its edge lights up from there, both ways round. */
 export const ENTRY: Partial<Record<NodeId, Entry>> = { correct: "right", approve: "top", deliver: "top" };
@@ -169,7 +169,7 @@ export function halfEdges(entry: Entry = "left"): [string, string] {
 const OUT = { x: 13, y: 10.3 };
 const NX = 0.619, NY = -0.785;
 /** The glass behind each front, seen past its upper left edge. */
-function depth(x: number, y: number, w: number, h: number, dx: number, dy: number) {
+export function depth(x: number, y: number, w: number, h: number, dx: number, dy: number) {
   const a: P = [x + w - R + R * NX, y + R + R * NY], b: P = [x + R - R * NX, y + h - R - R * NY];
   // The upper left outline at the back, then back along the front.
   const arc = (px: number, py: number, sweep: number) => `L${n(px + x + w - R)} ${n(py + y)}A${R} ${R} 0 0 ${sweep} ${n(px + a[0])} ${n(py + a[1])}`;

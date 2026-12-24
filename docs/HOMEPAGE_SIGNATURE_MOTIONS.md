@@ -8,11 +8,10 @@ Everything shown would remain labelled synthetic or illustrative.
 | n8n | Automation that checks its own work and waits for a person | An electric pulse carries one order through research, figures, writing, validation, one correction, a person's approval and delivery |
 | IdeaToPlan | Scattered answers become a structured plan | Intake answers leave the form one at a time and land in the plan section each one informs, which fills in |
 | Media | A tool shaped around one team's process | A playhead crosses the timeline; each clip lifts as it plays and the preview shows that clip |
-| QYLAT website | A visitor is guided to the right next step | A quiz answer is chosen, the matching card rises, and the path ends at Work With Me |
+| QYLAT website | One platform, several working features | Quiz, Calculator, Leap Log, My Story and Work With Me come out of the bright site in turn, and each does its job |
 
 To confirm before building:
 
-- QYLAT website: does the quiz lead to a recommendation? If not, show the real path.
 
 Suggested order: n8n, IdeaToPlan, QYLAT website, Media. Each gets the same checks as Analytics.
 
@@ -50,3 +49,19 @@ green. Correction: amber, until the corrected claim passes. Working modules are 
 **Performance**, test machine without a graphics chip. While n8n is out during autoplay, two runs each: baseline
 34.5 fps, this 28.6. Whole carousel, one run each: laptop 31.4 and 30.9, phone 59.6 and 59.7. Not
 measured on the Lenovo or Samsung.
+
+## QYLAT website: built, awaiting review (24 December 2026)
+
+Liz's direction: a bright, recognizable site, with five features emerging: Quiz (engagement), Calculator (custom tools),
+Leap Log (content management), My Story (brand storytelling), Work With Me (conversion). It replaces the quiz-path proposal.
+
+The look comes from the live site: its hero photo, logo, sage header, gold buttons and headline (outlined, so no font is
+added). My Story uses the site's own then-and-now photos. What the features show while working is an illustration.
+The QYLAT repository was only read.
+
+Files: `components/platform/tour.ts` and `Platform.tsx`, images in `public/prototype/qylat` (about 150 KB). It stays in
+front 1.5 seconds longer than the baseline timing. Reduced motion and lite show all five features, finished and flat.
+`OptimizedCarousel` now marks its lite state with a `data-lite` attribute; its behavior is unchanged.
+
+Performance, test machine without a graphics chip. While QYLAT is out during autoplay, two runs each: baseline
+32.2 fps, this 29.6. Whole carousel, one run each: laptop 33.6 and 31, phone 59.8 and 59.6.
