@@ -47,6 +47,8 @@ const BREAKOUT: Record<AppId, ReactNode> = {
 export type Kit = { screens: Partial<Record<AppId, ReactNode>>; breakouts: Partial<Record<AppId, (run: boolean, playing: boolean) => ReactNode>>;
   /** Extra time in front for a display whose story needs it, in ms. Without it the timing is the baseline's. */
   linger?: Partial<Record<AppId, number>>;
+  /** Proposed wording for a display, for review. Approved wording lives in capabilities.ts. */
+  copy?: Partial<Record<AppId, { title: string; value: string; evidence: string }>>;
 };
 
 const ORDER: AppId[] = ["analytics", "media", "qylat", "planning", "n8n"];
@@ -368,7 +370,8 @@ export default function OptimizedCarousel({ kit }: { kit?: Kit } = {}) {
   );
   const move = useCallback((by: number) => goTo(target.current + by), [goTo]);
   const select = useCallback((i: number) => goTo(target.current + Math.round(wrap(i - mod(target.current, N)))), [goTo]);
-  const say = (i: number) => `${CAPABILITIES[APPS[mod(i, N)].id].title}, ${mod(i, N) + 1} of ${N}`;
+  const words = (id: AppId) => kit?.copy?.[id] ?? CAPABILITIES[id];
+  const say = (i: number) => `${words(APPS[mod(i, N)].id).title}, ${mod(i, N) + 1} of ${N}`;
   const manual = useCallback(
     (fn: () => void, label?: string) => {
       setPlaying(false);
@@ -639,9 +642,9 @@ export default function OptimizedCarousel({ kit }: { kit?: Kit } = {}) {
 
         <div className={`${s.feature} ${c.feature}`}>
           <div key={app.id} className={`${c.copy} ${s.swap}`}>
-            <h2 ref={titleRef} className={s.title}>{CAPABILITIES[app.id].title}</h2>
-            <p className={c.value}>{CAPABILITIES[app.id].value}</p>
-            <p className={c.evidence}>Portfolio: {app.name}</p>
+            <h2 ref={titleRef} className={s.title}>{words(app.id).title}</h2>
+            <p className={c.value}>{words(app.id).value}</p>
+            <p className={c.evidence}>{kit?.copy?.[app.id]?.evidence ?? `Portfolio: ${app.name}`}</p>
           </div>
           <div className={c.actions}>
             {app.caseStudy && (
@@ -649,7 +652,7 @@ export default function OptimizedCarousel({ kit }: { kit?: Kit } = {}) {
                 Explore work <span aria-hidden="true">→</span>
               </Link>
             )}
-            <a href={inquiryMailto(CAPABILITIES[app.id].title)} className={app.caseStudy ? c.also : s.explore}>
+            <a href={inquiryMailto(words(app.id).title)} className={app.caseStudy ? c.also : s.explore}>
               Discuss your project {!app.caseStudy && <span aria-hidden="true">→</span>}
             </a>
           </div>
@@ -659,7 +662,7 @@ export default function OptimizedCarousel({ kit }: { kit?: Kit } = {}) {
             </button>
             <div className={s.ticks}>
               {APPS.map((a, i) => (
-                <button key={a.id} type="button" className={s.tick} aria-label={`Show ${CAPABILITIES[a.id].title}`} aria-current={i === active ? "true" : undefined} onClick={() => manual(() => select(i), say(i))}>
+                <button key={a.id} type="button" className={s.tick} aria-label={`Show ${words(a.id).title}`} aria-current={i === active ? "true" : undefined} onClick={() => manual(() => select(i), say(i))}>
                   {i === active && <motion.span className={s.tickFill} style={{ scaleX: playing ? progress : 1 }} aria-hidden="true" />}
                 </button>
               ))}

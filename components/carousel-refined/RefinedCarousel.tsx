@@ -21,7 +21,7 @@ function AnalyticsOut({ run, set, onRefresh }: { run: boolean; set: number; onRe
 }
 
 /** The optimized carousel with the refined demonstrations. The engine is shared and unchanged. */
-type Demo = { screen: ReactNode; breakout: (run: boolean, playing: boolean) => ReactNode; linger?: number };
+type Demo = { screen: ReactNode; breakout: (run: boolean, playing: boolean) => ReactNode; linger?: number; copy?: { title: string; value: string; evidence: string } };
 
 export default function RefinedCarousel({ analytics, n8n, qylat }: { analytics?: Demo; n8n?: Demo; qylat?: Demo } = {}) {
   const [set, setSet] = useState(0);
@@ -32,6 +32,7 @@ export default function RefinedCarousel({ analytics, n8n, qylat }: { analytics?:
       ...(n8n ? { n8n: n8n.breakout } : {}),
       media: () => <MediaBreakoutRefined />, planning: () => <PlanningBreakoutRefined />, qylat: qylat?.breakout ?? (() => <QylatBreakoutRefined />) },
     linger: { ...(n8n?.linger ? { n8n: n8n.linger } : {}), ...(qylat?.linger ? { qylat: qylat.linger } : {}) },
+    ...(qylat?.copy ? { copy: { qylat: qylat.copy } } : {}),
   }), [set, refresh, analytics, n8n, qylat]);
   return <OptimizedCarousel kit={kit} />;
 }
