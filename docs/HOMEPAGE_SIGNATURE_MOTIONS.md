@@ -50,7 +50,15 @@ green. Correction: amber, until the corrected claim passes. Working modules are 
 34.5 fps, this 28.6. Whole carousel, one run each: laptop 31.4 and 30.9, phone 59.6 and 59.7. Not
 measured on the Lenovo or Samsung.
 
-## QYLAT website: built, awaiting review (24 December 2026)
+## QYLAT website: calculator concept, awaiting approval (24 December 2026)
+
+Proposed replacement for the five-feature version below, which implied bookings that have not happened. Route
+`/prototype/analytics-lab/qylat-concept`; files `components/runway/model.ts` and `Runway.tsx`. The refined hero still shows
+the five-feature version. Default costs, buffers and the month-by-month formula come from the QYLAT repository's
+`components/LeapCalculator.tsx`; the $20,000 savings figure is an example and is labelled on screen. The proposed caption
+is an override (`copy` in the carousel kit); approved copy in `capabilities.ts` is unchanged.
+
+## QYLAT website, first version: set aside (24 December 2026)
 
 Liz's direction: a bright, recognizable site, with five features emerging: Quiz (engagement), Calculator (custom tools),
 Leap Log (content management), My Story (brand storytelling), Work With Me (conversion). It replaces the quiz-path proposal.
