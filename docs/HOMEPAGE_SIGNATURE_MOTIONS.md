@@ -40,6 +40,10 @@ node type at work.
 **Brand marks.** None is drawn. `components/automation/brands.ts` has slots for official files (n8n, Stripe, Perplexity,
 Claude, Gmail); until they are added, names appear as text with neutral technical icons. The slots were tested with our own logo.
 
+**Readability.** Liz found the text hard to read (24 December 2026): at laptop size titles were about 10 px and technical
+lines about 7 px. The layout went from four columns to three so both could grow by about 45%. Rule for the other
+displays: one unit is under half a pixel on a laptop, so nothing a visitor must read goes below 24 units.
+
 **Performance**, test machine without a graphics chip. While n8n is out during autoplay, two runs each: baseline
-31.7 fps, this 25.4. Whole carousel, one run each: laptop 27.9 and 29, phone 59.8 and 59.9. Not
+34.4 fps, this 28.1. Whole carousel, one run each: laptop 31.9 and 33.4, phone 59.9 and 59.9. Not
 measured on the Lenovo or Samsung.
