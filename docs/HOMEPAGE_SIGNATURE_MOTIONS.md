@@ -40,10 +40,13 @@ node type at work.
 **Brand marks.** None is drawn. `components/automation/brands.ts` has slots for official files (n8n, Stripe, Perplexity,
 Claude, Gmail); until they are added, names appear as text with neutral technical icons. The slots were tested with our own logo.
 
-**Readability.** Liz found the text hard to read (24 December 2026): at laptop size titles were about 10 px and technical
-lines about 7 px. The layout went from four columns to three so both could grow by about 45%. Rule for the other
-displays: one unit is under half a pixel on a laptop, so nothing a visitor must read goes below 24 units.
+**Layout and type (24 December 2026).** One-line titles, three columns, 78 units between rows. At a 1280 px window titles
+are 14 px and technical lines 10.2 px; at 1536 px, 16.8 and 12.2. One unit is under half a pixel on a laptop, so nothing a
+visitor must read goes below 24 units. Phone titles are 7.6 px: still a limit.
+
+**Connection states.** Waiting: blue-gray, dashed where the route is conditional. Executing: cyan-white pulse. Completed:
+green. Correction: amber, until the corrected claim passes. Working modules are brightest; waiting ones are quieter.
 
 **Performance**, test machine without a graphics chip. While n8n is out during autoplay, two runs each: baseline
-34.4 fps, this 28.1. Whole carousel, one run each: laptop 31.9 and 33.4, phone 59.9 and 59.9. Not
+34.5 fps, this 28.6. Whole carousel, one run each: laptop 31.4 and 30.9, phone 59.6 and 59.7. Not
 measured on the Lenovo or Samsung.

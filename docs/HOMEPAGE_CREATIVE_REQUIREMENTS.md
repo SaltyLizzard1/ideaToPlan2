@@ -1,5 +1,9 @@
 # Homepage: recorded creative requirements
 
+**The shared design specification is the Google Doc "08 — IdeaToPlan Homepage Creative & Technical Specification", in the same
+Drive folder as documents 05 to 07. Read it before design work and update it after every creative iteration.** This
+repository is the technical source of truth.
+
 Recorded 23 December 2026 from Liz's brief. **Built and awaiting creative approval** on
 `/prototype/analytics-lab/carousel-refined`. See HOMEPAGE_RENDERING_DECISION.md for the performance record.
 

@@ -17,16 +17,18 @@ export type Role = "logic" | "ai" | "human" | "done";
 export const ROLE: Record<Role, { color: string; label: string }> = {
   logic: { color: "#3CC8F5", label: "Business logic" },
   ai: { color: "#A08CFF", label: "AI at work" },
-  human: { color: "#F0C558", label: "Human decision" },
+  human: { color: "#F3DDA6", label: "Human decision" },
   done: { color: "#4FE0A0", label: "Complete" },
 };
+/** The four states of a connection: waiting, carrying the pulse, completed, correcting. */
+export const LIVE = "#7FE6FF";
 export const OK = "#4FE0A0";
-export const BAD = "#FF6B5E";
+export const BAD = "#FFA63D";
 // Three wide columns: on a laptop one unit is well under half a pixel, so type has to be large to be read.
-export const W = 330;
-export const H = 122;
+export const W = 342;
+export const H = 96;
 const R = 14;
-const COL = [40, 475, 910], ROW = [72, 236, 400, 564];
+const COL = [40, 469, 898], ROW = [74, 247, 420, 593];
 /**
  * Two levels on every module: what the business gets, then how it is built.
  * The second line was read from the workflows, not assumed:
@@ -39,16 +41,16 @@ const COL = [40, 475, 910], ROW = [72, 236, 400, 564];
  *   Gmail       "Approval Email" (operation: send and wait) and "Send to Customer"
  * `kind` is the n8n node type that does the stage's work.
  */
-export const NODES: { id: NodeId; x: number; y: number; title: [string, string]; tech: string; kind: string; role: Role }[] = [
-  { id: "order", x: COL[0], y: ROW[0], title: ["Order", "Verification"], tech: "Stripe · Webhook", kind: "Webhook node", role: "logic" },
-  { id: "research", x: COL[1], y: ROW[0], title: ["Intelligent", "Research"], tech: "Perplexity · Brave Search", kind: "HTTP Request node", role: "ai" },
-  { id: "figures", x: COL[2], y: ROW[0], title: ["Financial", "Calculations"], tech: "Code · JavaScript", kind: "Code node", role: "logic" },
-  { id: "write", x: COL[0], y: ROW[1], title: ["Generate", "Plan"], tech: "Claude · OpenRouter", kind: "LLM Chain node", role: "ai" },
-  { id: "validate", x: COL[1], y: ROW[1], title: ["Quality", "Assurance"], tech: "Claude · Code checks", kind: "HTTP Request node", role: "ai" },
-  { id: "route", x: COL[2], y: ROW[1], title: ["Conditional", "Routing"], tech: "IF · True / False", kind: "IF node", role: "logic" },
-  { id: "approve", x: COL[2], y: ROW[2], title: ["Human", "Approval"], tech: "Gmail · Send and Wait", kind: "Gmail node", role: "human" },
-  { id: "deliver", x: COL[2], y: ROW[3], title: ["Document", "Delivery"], tech: "PDF · Gmail", kind: "Gmail node", role: "done" },
-  { id: "correct", x: COL[1], y: ROW[2], title: ["Revise &", "Revalidate"], tech: "Claude · Revision loop", kind: "HTTP Request node", role: "ai" },
+export const NODES: { id: NodeId; x: number; y: number; title: string; tech: string; kind: string; role: Role }[] = [
+  { id: "order", x: COL[0], y: ROW[0], title: "Verify Order", tech: "Stripe · Webhook", kind: "Webhook node", role: "logic" },
+  { id: "research", x: COL[1], y: ROW[0], title: "Research", tech: "Perplexity · Brave", kind: "HTTP Request node", role: "ai" },
+  { id: "figures", x: COL[2], y: ROW[0], title: "Calculate", tech: "Code · JavaScript", kind: "Code node", role: "logic" },
+  { id: "write", x: COL[0], y: ROW[1], title: "Generate Plan", tech: "Claude · OpenRouter", kind: "LLM Chain node", role: "ai" },
+  { id: "validate", x: COL[1], y: ROW[1], title: "Validate", tech: "Claude · Code", kind: "HTTP Request node", role: "ai" },
+  { id: "route", x: COL[2], y: ROW[1], title: "Route", tech: "IF · True/False", kind: "IF node", role: "logic" },
+  { id: "approve", x: COL[2], y: ROW[2], title: "Human Approval", tech: "Gmail · Send and Wait", kind: "Gmail node", role: "human" },
+  { id: "deliver", x: COL[2], y: ROW[3], title: "Deliver", tech: "PDF · Gmail", kind: "Gmail node", role: "done" },
+  { id: "correct", x: COL[1], y: ROW[2], title: "Revise", tech: "Claude · Loop", kind: "HTTP Request node", role: "ai" },
 ];
 
 /* ───── Connections ───── */
@@ -59,18 +61,19 @@ const line = (a: P, b: P): Cubic => [a, [a[0] + (b[0] - a[0]) / 3, a[1] + (b[1] 
 /** A shallow S, so even neighbours are joined by a cable rather than a rule. */
 const cable = (a: P, b: P, sag: number): Cubic => [a, [a[0] + 46, a[1] + sag], [b[0] - 46, b[1] - sag], b];
 const right = COL[2] + W, inner = COL[1] + W, gap = (inner + COL[2]) / 2;
-/** Round the right-hand side, from one row to the next. */
-const hook = (row: number): Cubic => [[right, mid(row)], [1282, mid(row)], [1282, mid(row + 1)], [right, mid(row + 1)]];
-const ROUTES: Record<string, { parts: Cubic[]; color: string }> = {
-  "order-research": { parts: [cable([COL[0] + W, mid(0)], [COL[1], mid(0)], 14)], color: ROLE.logic.color },
-  "research-figures": { parts: [cable([inner, mid(0)], [COL[2], mid(0)], -14)], color: ROLE.logic.color },
-  "figures-write": { parts: [[[right, mid(0)], [1278, mid(0)], [1278, lane], [right - 40, lane]], line([right - 40, lane], [COL[0] + 40, lane]), [[COL[0] + 40, lane], [2, lane], [2, mid(1)], [COL[0], mid(1)]]], color: ROLE.logic.color },
-  "write-validate": { parts: [cable([COL[0] + W, mid(1)], [COL[1], mid(1)], 14)], color: ROLE.logic.color },
-  "validate-route": { parts: [cable([inner, mid(1)], [COL[2], mid(1)], -14)], color: ROLE.logic.color },
-  "route-correct": { parts: [[[COL[2] + 30, foot(1)], [COL[2] + 30, foot(1) + 32], [gap, foot(1) + 6], [gap, foot(1) + 56]], [[gap, foot(1) + 56], [gap, mid(2) - 8], [gap - 14, mid(2)], [inner, mid(2)]]], color: BAD },
-  "correct-validate": { parts: [[[COL[1], mid(2)], [COL[1] - 62, mid(2)], [COL[1] - 62, foot(1) + 21], [COL[1] + 4, foot(1) + 21]], [[COL[1] + 4, foot(1) + 21], [COL[1] + 34, foot(1) + 21], [COL[1] + 50, foot(1) + 18], [COL[1] + 50, foot(1)]]], color: ROLE.ai.color },
-  "route-approve": { parts: [hook(1)], color: ROLE.human.color },
-  "approve-deliver": { parts: [hook(2)], color: OK },
+/** Where Route's two answers leave it, and where Validate and Revise face each other. */
+const NO = COL[2] + 62, YES = COL[2] + 258, BACK = COL[1] + W / 2;
+/** `maybe` connections are taken only if the decision says so, and are dashed until then. */
+const ROUTES: Record<string, { parts: Cubic[]; maybe?: boolean }> = {
+  "order-research": { parts: [cable([COL[0] + W, mid(0)], [COL[1], mid(0)], 13)] },
+  "research-figures": { parts: [cable([inner, mid(0)], [COL[2], mid(0)], -13)] },
+  "figures-write": { parts: [[[right, mid(0)], [1284, mid(0)], [1284, lane], [right - 44, lane]], line([right - 44, lane], [COL[0] + 44, lane]), [[COL[0] + 44, lane], [-4, lane], [-4, mid(1)], [COL[0], mid(1)]]] },
+  "write-validate": { parts: [cable([COL[0] + W, mid(1)], [COL[1], mid(1)], 13)] },
+  "validate-route": { parts: [cable([inner, mid(1)], [COL[2], mid(1)], -13)] },
+  "route-correct": { parts: [[[NO, foot(1)], [NO, foot(1) + 50], [gap, foot(1) + 18], [gap, foot(1) + 72]], [[gap, foot(1) + 72], [gap, mid(2) - 12], [gap - 12, mid(2)], [inner, mid(2)]]], maybe: true },
+  "correct-validate": { parts: [line([BACK, ROW[2]], [BACK, foot(1)])], maybe: true },
+  "route-approve": { parts: [line([YES, foot(1)], [YES, ROW[2]])], maybe: true },
+  "approve-deliver": { parts: [line([YES, foot(2)], [YES, ROW[3]])] },
 };
 const cubic = ([a, b, c, d]: Cubic, t: number): P => {
   const u = 1 - t;
@@ -91,8 +94,8 @@ function measure(parts: Cubic[]) {
   } };
 }
 const n = (v: number) => String(Math.round(v * 100) / 100);
-export const WIRES = Object.entries(ROUTES).map(([id, { parts, color }]) => ({
-  id, color, ...measure(parts),
+export const WIRES = Object.entries(ROUTES).map(([id, { parts, maybe }]) => ({
+  id, maybe, ...measure(parts),
   d: parts.map((p, i) => `${i ? "" : `M${p[0].join(" ")}`}C${p.slice(1).map((q) => q.join(" ")).join(" ")}`).join(""),
   start: parts[0][0], end: parts[parts.length - 1][3],
 }));
@@ -103,16 +106,16 @@ type Step = { node: NodeId; ms: number; bad?: boolean } | { wire: string; ms: nu
 const PACE = 0.84;
 const STEPS: Step[] = [
   { node: "order", ms: 380 },
-  { wire: "order-research", ms: 410, color: ROLE.logic.color }, { node: "research", ms: 620 },
-  { wire: "research-figures", ms: 410, color: ROLE.logic.color }, { node: "figures", ms: 460 },
-  { wire: "figures-write", ms: 860, color: ROLE.logic.color }, { node: "write", ms: 620 },
-  { wire: "write-validate", ms: 410, color: ROLE.logic.color }, { node: "validate", ms: 900, bad: true },
-  { wire: "validate-route", ms: 410, color: BAD }, { node: "route", ms: 260, bad: true },
-  { wire: "route-correct", ms: 460, color: BAD }, { node: "correct", ms: 620 },
-  { wire: "correct-validate", ms: 420, color: ROLE.ai.color }, { node: "validate", ms: 520 },
-  { wire: "validate-route", ms: 410, color: ROLE.logic.color }, { node: "route", ms: 220 },
-  { wire: "route-approve", ms: 420, color: ROLE.human.color }, { node: "approve", ms: 1200 },
-  { wire: "approve-deliver", ms: 420, color: OK }, { node: "deliver", ms: 640 },
+  { wire: "order-research", ms: 450, color: LIVE }, { node: "research", ms: 600 },
+  { wire: "research-figures", ms: 450, color: LIVE }, { node: "figures", ms: 440 },
+  { wire: "figures-write", ms: 960, color: LIVE }, { node: "write", ms: 580 },
+  { wire: "write-validate", ms: 450, color: LIVE }, { node: "validate", ms: 860, bad: true },
+  { wire: "validate-route", ms: 450, color: LIVE }, { node: "route", ms: 280, bad: true },
+  { wire: "route-correct", ms: 620, color: BAD }, { node: "correct", ms: 580 },
+  { wire: "correct-validate", ms: 380, color: BAD }, { node: "validate", ms: 500 },
+  { wire: "validate-route", ms: 450, color: LIVE }, { node: "route", ms: 220 },
+  { wire: "route-approve", ms: 380, color: LIVE }, { node: "approve", ms: 1160 },
+  { wire: "approve-deliver", ms: 380, color: LIVE }, { node: "deliver", ms: 640 },
 ];
 type Timed = Step & { from: number; to: number };
 const RUN: Timed[] = [];
@@ -125,7 +128,7 @@ const TRIPS = Object.fromEntries(WIRES.map((w) => [w.id, trips(w.id)]));
 const [first, second] = VISITS.validate, ask = VISITS.approve[0], fix = VISITS.correct[0], end = VISITS.deliver[0];
 const FLAGGED = first.from + 560 * PACE, PASSED = second.from + 340 * PACE, APPROVED = ask.from + 860 * PACE, DELIVERED = end.from + 260 * PACE;
 const STATUS: [number, string, string, Role][] = [
-  [0, "Order verified", "", "logic"],
+  [0, "Verifying the order", "", "logic"],
   [VISITS.research[0].from, "Researching the market", "", "ai"],
   [VISITS.figures[0].from, "Calculating the figures", "", "logic"],
   [VISITS.write[0].from, "Writing the plan", "", "ai"],
@@ -140,19 +143,28 @@ const STATUS: [number, string, string, Role][] = [
   [DELIVERED, "Delivered", OK, "done"],
 ];
 export const CHECKS = [["Sources", first.from + 200 * PACE], ["Figures", first.from + 380 * PACE], ["Claims", FLAGGED]] as const;
-export const PANEL = { x: COL[0], y: ROW[3], w: inner - COL[0], h: H };
-/** The checks sit beside the correction they decide on. */
-export const LIST = { x: COL[0], y: ROW[2], w: W, h: H };
+export const PANEL = { x: COL[0], y: 571, w: inner - COL[0], h: 118 };
 
 /* ───── Shapes ───── */
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const ramp = (t: number, a: number, b: number) => { const x = clamp((t - a) / (b - a)); return x * x * (3 - 2 * x); };
 const pop = (t: number, a: number) => { const x = clamp((t - a) / 280); return x === 0 ? 0 : 1 + 1.9 * (x - 1) ** 3 + 0.9 * (x - 1) ** 2; };
 const box = (x: number, y: number, w: number, h: number) => `M${n(x + R)} ${n(y)}h${w - 2 * R}a${R} ${R} 0 0 1 ${R} ${R}v${h - 2 * R}a${R} ${R} 0 0 1 -${R} ${R}h-${w - 2 * R}a${R} ${R} 0 0 1 -${R} -${R}v-${h - 2 * R}a${R} ${R} 0 0 1 ${R} -${R}z`;
-/** Half of a module's edge, from the middle of its left side to the middle of its right. */
-export const halfEdge = (up: boolean) => (up
-  ? `M1 ${H / 2}V${R}a${R - 1} ${R - 1} 0 0 1 ${R - 1} -${R - 1}H${W - R}a${R - 1} ${R - 1} 0 0 1 ${R - 1} ${R - 1}V${H / 2}`
-  : `M1 ${H / 2}V${H - R}a${R - 1} ${R - 1} 0 0 0 ${R - 1} ${R - 1}H${W - R}a${R - 1} ${R - 1} 0 0 0 ${R - 1} -${R - 1}V${H / 2}`);
+type Entry = "left" | "right" | "top";
+/** The side each module is entered from: its edge lights up from there, both ways round. */
+export const ENTRY: Partial<Record<NodeId, Entry>> = { correct: "right", approve: "top", deliver: "top" };
+export function halfEdges(entry: Entry = "left"): [string, string] {
+  const q = R - 1, x = YES - COL[2];
+  if (entry === "top") return [
+    `M${x} 1H${W - R}a${q} ${q} 0 0 1 ${q} ${q}V${H - R}a${q} ${q} 0 0 1 -${q} ${q}H${W / 2}`,
+    `M${x} 1H${R}a${q} ${q} 0 0 0 -${q} ${q}V${H - R}a${q} ${q} 0 0 0 ${q} ${q}H${W / 2}`,
+  ];
+  const [a, b, d] = entry === "left" ? [1, W - 1, 1] : [W - 1, 1, -1], [cw, ccw] = entry === "left" ? [1, 0] : [0, 1];
+  return [
+    `M${a} ${H / 2}V${R}a${q} ${q} 0 0 ${cw} ${d * q} -${q}H${b - d * q}a${q} ${q} 0 0 ${cw} ${d * q} ${q}V${H / 2}`,
+    `M${a} ${H / 2}V${H - R}a${q} ${q} 0 0 ${ccw} ${d * q} ${q}H${b - d * q}a${q} ${q} 0 0 ${ccw} ${d * q} -${q}V${H / 2}`,
+  ];
+}
 /** How far the glass comes forward, leaning as the Analytics bars do. */
 const OUT = { x: 13, y: 10.3 };
 const NX = 0.619, NY = -0.785;
@@ -176,35 +188,38 @@ export function frame(t: number, bo: number, raised: boolean): Record<string, At
   f.front = { transform: `translate(${n(dx)} ${n(dy)})` };
   f.depth = { d: NODES.map((k) => depth(k.x, k.y, W, H, dx, dy)).join("") };
   f.shade = { d: NODES.map((k) => box(k.x + dx * 1.7, k.y + dy * 2, W, H)).join("") };
-  f["panel-depth"] = { d: depth(PANEL.x, PANEL.y, PANEL.w, PANEL.h, dx, dy) + depth(LIST.x, LIST.y, LIST.w, LIST.h, dx, dy) };
+  f["panel-depth"] = { d: depth(PANEL.x, PANEL.y, PANEL.w, PANEL.h, dx, dy) };
 
-  for (const { id, role } of NODES) {
-    const seen = VISITS[id], accent = role === "done" ? OK : ROLE[role].color;
+  for (const { id } of NODES) {
+    const seen = VISITS[id];
     const now = seen.filter((v) => t >= v.from).pop();
-    const wrong = !!now?.bad && t >= (id === "validate" ? FLAGGED : now.from);
-    const glow = now ? (id === "deliver" ? ramp(t, now.from, now.from + 160) * (1 - 0.35 * ramp(t, now.to - 200, now.to)) : ramp(t, now.from, now.from + 120) * (1 - ramp(t, now.to, now.to + 380))) : 0;
+    const wrong = !!now?.bad && t >= (id === "validate" ? FLAGGED : now.from) && t < PASSED;
+    const live = id === "deliver" ? OK : id === "approve" ? ROLE.human.color : LIVE;
+    const glow = now ? ramp(t, now.from, now.from + 120) * (1 - (id === "deliver" ? 0.4 : 1) * ramp(t, now.to, now.to + 380)) : 0;
     const round = now ? clamp((t - now.from) / 260) : 0;
-    const color = ink(wrong ? BAD : accent);
-    // The pulse runs round the edge from the port it came in by.
-    f[`${id}-edge`] = { "stroke-dashoffset": n(1.001 - (seen[0] && t > seen[0].to ? 1.001 : round)), stroke: color, "stroke-opacity": n(0.5 + 0.5 * glow) };
-    f[`${id}-glow`] = { stroke: color, "stroke-opacity": n(0.17 * glow) };
-    f[`${id}-tint`] = { fill: color, "fill-opacity": n(0.13 * glow) };
+    const mark = now ? (id === "approve" ? APPROVED : id === "deliver" ? DELIVERED : id === "validate" ? (now.bad ? FLAGGED : PASSED) : now.to) : 0;
+    const finished = !!now && t >= mark && !wrong;
+    // Waiting is quiet, working is bright, finished settles back to a thin green edge.
+    const color = ink(wrong ? BAD : glow > 0.02 || !finished ? live : id === "approve" ? ROLE.human.color : OK);
+    f[`${id}-edge`] = { "stroke-dashoffset": n(1.001 - (seen[0] && t > seen[0].to ? 1.001 : round)), stroke: color, "stroke-opacity": n((wrong ? 0.75 : 0.42) + (wrong ? 0.25 : 0.58) * glow), "stroke-width": n(2 + 1.4 * glow) };
+    f[`${id}-glow`] = { stroke: color, "stroke-opacity": n(0.2 * glow) };
+    f[`${id}-tint`] = { fill: color, "fill-opacity": n(0.12 * glow) };
+    f[`${id}-text`] = { opacity: n(now ? 0.94 + 0.06 * ramp(t, now.from, now.from + 120) : 0.84) };
     // Processing: the ring fills while the stage works. A person's stage waits first.
     const work = !now ? 0 : id === "approve" ? ramp(t, APPROVED - 160, APPROVED) : clamp((t - now.from) / (now.to - now.from));
     f[`${id}-ring`] = { "stroke-dashoffset": n(1.001 * (1 - work)), stroke: color };
-    const finished = !!now && t >= (id === "approve" ? APPROVED : id === "deliver" ? DELIVERED : id === "validate" && !wrong ? PASSED : now.to);
-    const mark = now ? (id === "approve" ? APPROVED : id === "deliver" ? DELIVERED : id === "validate" ? (now.bad ? FLAGGED : PASSED) : now.to) : 0;
-    f[`${id}-ok`] = { transform: `translate(${W - 26} 26) scale(${n(finished && !wrong ? pop(t, mark) : 0)})` };
-    f[`${id}-bad`] = { transform: `translate(${W - 26} 26) scale(${n(wrong ? pop(t, mark) : 0)})` };
+    f[`${id}-ok`] = { transform: `translate(59 68) scale(${n(finished ? pop(t, mark) : 0)})` };
+    f[`${id}-bad`] = { transform: `translate(59 68) scale(${n(wrong ? pop(t, mark) : 0)})` };
   }
 
   for (const w of WIRES) {
-    const trip = TRIPS[w.id], now = trip.filter((s) => t >= s.from).pop();
-    const color = ink(now?.color ?? w.color);
-    const lit = trip.length && t >= trip[0].from ? clamp((t - trip[0].from) / (trip[0].to - trip[0].from)) : 0;
+    const trip = TRIPS[w.id], now = trip.filter((k) => t >= k.from).pop();
+    // The branch stays amber until the corrected claim has passed; every other finished connection is green.
+    const color = ink(now?.color === BAD && t < PASSED ? BAD : OK);
+    const lit = now ? clamp((t - trip[0].from) / (trip[0].to - trip[0].from)) : 0;
     f[`${w.id}-lit`] = { "stroke-dashoffset": n(1.001 * (1 - lit)), stroke: color };
-    f[`${w.id}-out`] = { fill: lit > 0 ? color : ink("#1B2D4D") };
-    f[`${w.id}-in`] = { fill: lit >= 1 ? color : ink("#1B2D4D") };
+    f[`${w.id}-out`] = { fill: lit > 0 ? color : ink("#2C456E") };
+    f[`${w.id}-in`] = { fill: lit >= 1 ? color : ink("#2C456E") };
   }
 
   // The pulse: a bright core, a tapering glow and two thin filaments that follow it.
@@ -244,15 +259,15 @@ export function frame(t: number, bo: number, raised: boolean): Record<string, At
 
   // Waiting for a person: slow, calm rings. Delivery: two rings go out once.
   const wait = ramp(t, ask.from + 60, ask.from + 200) * (1 - ramp(t, APPROVED - 80, APPROVED + 40)), beat = ((t - ask.from) % 420) / 420;
-  f.ask = { r: n(30 + 14 * beat), "stroke-opacity": n(0.9 * wait * (1 - beat)) };
-  [0, 1].forEach((k) => { const g = clamp((t - DELIVERED - k * 130) / 620); f[`sent-${k}`] = { r: n(30 + 80 * (1 - (1 - g) ** 2)), "stroke-opacity": n(t < DELIVERED ? 0 : 0.75 * (1 - g)) }; });
+  f.ask = { r: n(27 + 13 * beat), "stroke-opacity": n(0.9 * wait * (1 - beat)) };
+  [0, 1].forEach((k) => { const g = clamp((t - DELIVERED - k * 130) / 620); f[`sent-${k}`] = { r: n(27 + 74 * (1 - (1 - g) ** 2)), "stroke-opacity": n(t < DELIVERED ? 0 : 0.75 * (1 - g)) }; });
 
   const [, text, hue, role] = STATUS.filter(([a]) => t >= a).pop()!;
   f.status = { text, fill: ink(hue || "#F4F5F7") };
   const busy = RUN.filter((k): k is Timed & { node: NodeId } => "node" in k && t >= k.from).pop()!;
   f.kind = { text: NODES.find((k) => k.id === busy.node)!.kind };
   f.role = { text: ROLE[role].label, fill: ink(ROLE[role].color) };
-  f["panel-edge"] = { stroke: ink(hue || ROLE[role].color) };
+  f["panel-edge"] = { stroke: ink(hue || "#7FA6D8") };
   CHECKS.forEach(([name, when], i) => {
     const wrong = i === 2 && t >= when && t < PASSED;
     f[`${name}-ok`] = { transform: `scale(${n(pop(t, i === 2 ? PASSED : when))})` };

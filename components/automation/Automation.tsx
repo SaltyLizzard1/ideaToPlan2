@@ -6,7 +6,7 @@ import d from "@/components/exhibit3d/exhibit3d.module.css";
 import { screenTone, tone } from "@/components/carousel-refined/analyticsData";
 import a from "./automation.module.css";
 import { N8N_MARK, NODE_MARK } from "./brands";
-import { BAD, CHECKS, frame, H, halfEdge, LIST, NODES, OK, PANEL, PORTS, ROLE, RUN_MS, W, WIRES, type NodeId } from "./engine";
+import { BAD, CHECKS, ENTRY, frame, H, halfEdges, NODES, OK, PANEL, PORTS, ROLE, RUN_MS, W, WIRES, type NodeId } from "./engine";
 
 const FONT = "Outfit Variable, Sora Variable, Inter, system-ui, sans-serif";
 const INK = "#F4F5F7";
@@ -16,7 +16,8 @@ const T = ({ x, y, size, o = 1, w = 500, c = INK, anchor, children }: { x: numbe
 );
 const Mark = ({ ok, c }: { ok: boolean; c: string }) => (
   <>
-    <circle r="14" fill={c} />
+    <circle r="16.5" fill="#0A1830" />
+    <circle r="13.5" fill={c} />
     {ok ? <path d="M-6.4 0.5l4.4 4.6l8.2 -9.2" fill="none" stroke="#06130D" strokeWidth="3.3" strokeLinecap="round" strokeLinejoin="round" /> : <path d="M0 -6.8V1.6M0 6.4v.1" fill="none" stroke="#2A0805" strokeWidth="3.7" strokeLinecap="round" />}
   </>
 );
@@ -66,12 +67,12 @@ function Pipeline({ t, bo, raised = false }: { t: number; bo: number; raised?: b
         {WIRES.map((w) => (
           <g key={w.id}>
             <path d={w.d} fill="none" stroke={ink("#02060F")} strokeOpacity="0.55" strokeWidth="7" />
-            <path d={w.d} fill="none" stroke={ink("#8FB4E4")} strokeOpacity="0.32" strokeWidth="2" />
-            <path d={w.d} {...dash} strokeWidth="3" strokeOpacity="0.85" {...at(`${w.id}-lit`)} />
+            <path d={w.d} fill="none" stroke={ink("#8FB4E4")} strokeOpacity="0.5" strokeWidth="2.4" strokeDasharray={w.maybe ? "7 7" : undefined} />
+            <path d={w.d} {...dash} strokeWidth="3" strokeOpacity="0.75" {...at(`${w.id}-lit`)} />
           </g>
         ))}
-        <text x="962" y="380" fontFamily={FONT} fontSize="22" fontWeight="600" {...at("say-correct")}>Needs correction</text>
-        <text x="1232" y="380" fontFamily={FONT} fontSize="22" fontWeight="600" textAnchor="end" {...at("say-pass")}>Pass</text>
+        <text x="978" y="389" fontFamily={FONT} fontSize="24" fontWeight="600" {...at("say-correct")}>Needs fix</text>
+        <text x="1174" y="389" fontFamily={FONT} fontSize="24" fontWeight="600" {...at("say-pass")}>Pass</text>
 
         {/* modules */}
         {NODES.map(({ id: k, x, y, title, tech, role }) => {
@@ -83,16 +84,16 @@ function Pipeline({ t, bo, raised = false }: { t: number; bo: number; raised?: b
               <rect width={W} height={H} rx="14" fill={`url(#${id}Glass)`} />
               <rect width={W} height={H} rx="14" {...at(`${k}-tint`)} />
               <rect x="0.75" y="0.75" width={W - 1.5} height={H - 1.5} rx="13.3" fill="none" stroke={`url(#${id}Rim)`} strokeWidth="1.5" />
-              {/* These are entered from the right, so their edge lights from there. */}
-              <g strokeWidth="2.4" transform={k === "correct" || k === "approve" || k === "deliver" ? `translate(${W} 0) scale(-1 1)` : undefined} {...at(`${k}-edge`)}><path d={halfEdge(true)} {...dash} /><path d={halfEdge(false)} {...dash} /></g>
-              <circle cx="48" cy="45" r="30" fill={c} fillOpacity="0.13" stroke={c} strokeOpacity="0.3" strokeWidth="2.5" />
-              <circle cx="48" cy="45" r="30" {...dash} strokeWidth="3" strokeLinecap="butt" transform="rotate(-90 48 45)" {...at(`${k}-ring`)} />
-              {k === "approve" && <circle cx="48" cy="45" fill="none" stroke={c} strokeWidth="2" {...at("ask")} />}
-              {k === "deliver" && [0, 1].map((i) => <circle key={i} cx="48" cy="45" fill="none" stroke={c} strokeWidth="2.5" {...at(`sent-${i}`)} />)}
-              {mark ? <image href={mark} x="30" y="27" width="36" height="36" /> : <Icon x={31} y={28} width={34} height={34} color={tone(c, 0.3)} strokeWidth={2} />}
-              <T x={94} y={39} size={32} w={600}>{title[0]}</T>
-              <T x={94} y={72} size={32} w={600}>{title[1]}</T>
-              <T x={20} y={107} size={24} w={500} c={tone(c, 0.62)}>{tech}</T>
+              <g {...at(`${k}-edge`)}>{halfEdges(ENTRY[k]).map((e) => <path key={e} d={e} {...dash} />)}</g>
+              <circle cx="39" cy="48" r="27" fill={c} fillOpacity="0.13" stroke={c} strokeOpacity="0.3" strokeWidth="2.5" />
+              <circle cx="39" cy="48" r="27" {...dash} strokeWidth="3" strokeLinecap="butt" transform="rotate(-90 39 48)" {...at(`${k}-ring`)} />
+              {k === "approve" && <circle cx="39" cy="48" fill="none" stroke={c} strokeWidth="2" {...at("ask")} />}
+              {k === "deliver" && [0, 1].map((i) => <circle key={i} cx="39" cy="48" fill="none" stroke={c} strokeWidth="2.5" {...at(`sent-${i}`)} />)}
+              <g {...at(`${k}-text`)}>
+                {mark ? <image href={mark} x="23" y="32" width="32" height="32" /> : <Icon x={24} y={33} width={30} height={30} color={tone(c, 0.3)} strokeWidth={2} />}
+                <T x={80} y={43} size={33} w={600}>{title}</T>
+                <T x={80} y={75} size={24} c="#B9CBE6">{tech}</T>
+              </g>
               <g {...at(`${k}-ok`)}><Mark ok c={ink(role === "human" ? ROLE.human.color : OK)} /></g>
               <g {...at(`${k}-bad`)}><Mark ok={false} c={ink(BAD)} /></g>
             </g>
@@ -121,19 +122,15 @@ function Pipeline({ t, bo, raised = false }: { t: number; bo: number; raised?: b
           <rect width={PANEL.w} height={PANEL.h} rx="14" fill={ink("#0A1830")} fillOpacity="0.88" />
           <rect width={PANEL.w} height={PANEL.h} rx="14" fill={`url(#${id}Glass)`} />
           <rect x="0.75" y="0.75" width={PANEL.w - 1.5} height={PANEL.h - 1.5} rx="13.3" fill="none" strokeOpacity="0.55" strokeWidth="1.5" {...at("panel-edge")} />
-          <text x="28" y="75" fontFamily={FONT} fontSize="42" fontWeight="600" {...at("status")}>{f.status.text}</text>
-          <text x={PANEL.w - 26} y="53" fontFamily={FONT} fontSize="26" fontWeight="600" textAnchor="end" {...at("role")}>{f.role.text}</text>
-          <text x={PANEL.w - 26} y="88" fontFamily={FONT} fontSize="24" fontWeight="500" fill={INK} fillOpacity="0.85" textAnchor="end" {...at("kind")}>{f.kind.text}</text>
-        </g>
-        <g transform={`translate(${LIST.x} ${LIST.y})`}>
-          <rect width={LIST.w} height={LIST.h} rx="14" fill={ink("#0A1830")} fillOpacity="0.88" />
-          <rect x="0.75" y="0.75" width={LIST.w - 1.5} height={LIST.h - 1.5} rx="13.3" fill="none" stroke={`url(#${id}Rim)`} strokeOpacity="0.7" strokeWidth="1.5" />
+          <text x="26" y="48" fontFamily={FONT} fontSize="35" fontWeight="600" {...at("status")}>{f.status.text}</text>
+          <text x={PANEL.w - 26} y="46" fontFamily={FONT} fontSize="24" fontWeight="600" textAnchor="end" {...at("role")}>{f.role.text}</text>
+          <text x={PANEL.w - 26} y="93" fontFamily={FONT} fontSize="24" fontWeight="500" fill="#B9CBE6" textAnchor="end" {...at("kind")}>{f.kind.text}</text>
           {CHECKS.map(([name], i) => (
-            <g key={name} transform={`translate(38 ${26 + i * 35})`}>
-              <circle r="13" fill="none" stroke={INK} strokeOpacity="0.35" strokeWidth="2" />
+            <g key={name} transform={`translate(${40 + i * 148} 85)`}>
+              <circle r="12.5" fill="none" stroke={INK} strokeOpacity="0.35" strokeWidth="2" />
               <g {...at(`${name}-bad`)}><Mark ok={false} c={ink(BAD)} /></g>
               <g {...at(`${name}-ok`)}><Mark ok c={ink(OK)} /></g>
-              <T x={30} y={9} size={26}>{name}</T>
+              <T x={25} y={8} size={24}>{name}</T>
             </g>
           ))}
         </g>
