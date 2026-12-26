@@ -77,7 +77,7 @@ reconstructed. "Freedom & location independence" is a real choice in the assessm
 assessment, so the question is a transition, not a button. Left out because no source is stored with them: income range,
 saturation, "most consultants cannot offer" and "fewer than 15%". The result link is not recorded here.
 
-### Fourth concept: ideas that extend the runway (26 December 2026, still only, awaiting approval)
+### Fourth concept: ideas that extend the runway (26 December 2026, still only, set aside for the fifth)
 
 Route `/prototype/analytics-lab/qylat-still`; file `components/unfold/Unfold.tsx`. One view: two skills, three ideas fanned
 out with one lifted forward, and an example income that takes the runway from 11 months to 24. The titles and categories
@@ -85,6 +85,15 @@ are real matches from one of Liz's own results, read with her permission. The in
 assessment. The calculator really has this field and starts income in month 4 by default; the display runs the same loop.
 The site does not pass the idea or an income between the tools, so the visitor types it. An earlier still, without the
 runway, did not connect the story (commit ce93379). Nothing animates until the still is approved.
+
+### Fifth concept: answers lead to an idea (26 December 2026, still only, awaiting approval)
+
+Route `/prototype/analytics-lab/qylat-profile`; files `components/assessment/demo.ts` and `Profile.tsx`. A local
+demonstration of the five-step assessment. The questions and choices are the site's own. The profile is a sample and the
+results are simulated: written by hand to the August 2026 matching instructions and checked against them, not produced by
+the live workflow. Missing locally: the model call, the trend list, and confirmation that the live instructions still
+match. Nothing was submitted, triggered, saved or sent. Income, saturation and price figures are left out. The screen says
+"Illustrative profile, simulated results".
 
 ## QYLAT website, first version: set aside (24 December 2026)
 
