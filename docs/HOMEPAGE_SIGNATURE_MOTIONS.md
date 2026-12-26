@@ -77,12 +77,14 @@ reconstructed. "Freedom & location independence" is a real choice in the assessm
 assessment, so the question is a transition, not a button. Left out because no source is stored with them: income range,
 saturation, "most consultants cannot offer" and "fewer than 15%". The result link is not recorded here.
 
-### Fourth concept: the results unfold (26 December 2026, still only, awaiting approval)
+### Fourth concept: ideas that extend the runway (26 December 2026, still only, awaiting approval)
 
-Route `/prototype/analytics-lab/qylat-still`; file `components/unfold/Unfold.tsx`. One layered view replaces the full-screen
-question: a profile on the left (an example preference and the two skills), the real match lifted forward on the right, and
-a line from each skill to what it makes possible. Nothing animates until the composition is approved. The planned fan of
-three ideas needs two more real matches from the same result; none are invented.
+Route `/prototype/analytics-lab/qylat-still`; file `components/unfold/Unfold.tsx`. One view: two skills, three ideas fanned
+out with one lifted forward, and an example income that takes the runway from 11 months to 24. The titles and categories
+are real matches from one of Liz's own results, read with her permission. The income is an example, not from the
+assessment. The calculator really has this field and starts income in month 4 by default; the display runs the same loop.
+The site does not pass the idea or an income between the tools, so the visitor types it. An earlier still, without the
+runway, did not connect the story (commit ce93379). Nothing animates until the still is approved.
 
 ## QYLAT website, first version: set aside (24 December 2026)
 
