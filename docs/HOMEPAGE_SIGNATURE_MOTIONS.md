@@ -86,7 +86,7 @@ assessment. The calculator really has this field and starts income in month 4 by
 The site does not pass the idea or an income between the tools, so the visitor types it. An earlier still, without the
 runway, did not connect the story (commit ce93379). Nothing animates until the still is approved.
 
-### Fifth concept: answers lead to an idea (26 December 2026, still only, awaiting approval)
+### Fifth concept: answers lead to an idea (26 December 2026, still only, not approved)
 
 Route `/prototype/analytics-lab/qylat-profile`; files `components/assessment/demo.ts` and `Profile.tsx`. A local
 demonstration of the five-step assessment. The questions and choices are the site's own. The profile is a sample and the
@@ -94,6 +94,15 @@ results are simulated: written by hand to the August 2026 matching instructions 
 the live workflow. Missing locally: the model call, the trend list, and confirmation that the live instructions still
 match. Nothing was submitted, triggered, saved or sent. Income, saturation and price figures are left out. The screen says
 "Illustrative profile, simulated results".
+
+### Sixth concept: a person goes through the quiz (26 December 2026, awaiting review)
+
+Route `/prototype/analytics-lab/qylat-quiz`; files `components/quizwalk/`. A cursor answers the five real questions and the
+match lifts forward. Liz's brief: copy the real questions, use the real colors, re-enact a user. Questions, choices, limits
+and wording are generated from the QYLAT repository (`app/assessment/page.tsx`); the first question shows 12 of its 28
+choices. Answers are a sample and labelled. The match is real, from one of Liz's own results, shortened; its reason names
+the two skills chosen on screen. Colors are the site's own: the carousel brightens screens, so each color is corrected for
+that. A correcting CSS filter was tried and halved the frame rate. No brown block sides; depth is a soft gray shadow.
 
 ## QYLAT website, first version: set aside (24 December 2026)
 
