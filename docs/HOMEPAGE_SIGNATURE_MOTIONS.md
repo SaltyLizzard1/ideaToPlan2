@@ -58,7 +58,7 @@ the five-feature version. Default costs, buffers and the month-by-month formula 
 `components/LeapCalculator.tsx`; the $20,000 savings figure is an example and is labelled on screen. The proposed caption
 is an override (`copy` in the carousel kit); approved copy in `capabilities.ts` is unchanged.
 
-### Second concept: one person's path (24 December 2026, recommended, awaiting approval)
+### Second concept: one person's path (24 December 2026, not approved, kept for comparison)
 
 Route `/prototype/analytics-lab/qylat-journey`; files `components/journey/`. Last question of "What's Stopping You", then
 the result, then the calculator that result links to. Checked in the QYLAT code: the Runway Builder result offers
@@ -66,6 +66,16 @@ the result, then the calculator that result links to. Checked in the QYLAT code:
 (`lib/leapTest.ts`), and the sixteen example answers are scored by the same rules at build time. Answers are not carried
 into the calculator. Booking is an outbound link to Cal.com, so no booking is shown. The live result card sits on near black;
 the display keeps it on the light page color. Playback for both concepts is shared in `components/runway/usePlayback.ts`.
+
+### Third concept: the business idea (26 December 2026, awaiting review)
+
+Route `/prototype/analytics-lab/qylat-idea`; files `components/idea/`. Runway (9 to 11 months), "How will you earn abroad?",
+two skills, then the match lifts forward with why it fits and one first step. The match is from Liz's own Discover Your
+Idea result, approved by her on 26 December 2026, quoted and shortened. It is labelled Freelance on the site, so the
+display says "Work for yourself". Only the two skills named in the result are shown; her selected answers are not
+reconstructed. "Freedom & location independence" is a real choice in the assessment. The calculator has no link to the
+assessment, so the question is a transition, not a button. Left out because no source is stored with them: income range,
+saturation, "most consultants cannot offer" and "fewer than 15%". The result link is not recorded here.
 
 ## QYLAT website, first version: set aside (24 December 2026)
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
+import { IDEA_LINGER_MS, IdeaBreakout, IdeaScreen } from "@/components/idea/Idea";
 import { JOURNEY_LINGER_MS, JourneyBreakout, JourneyScreen } from "@/components/journey/Journey";
 import { LiveBreakout, LiveScreen } from "@/components/analytics-motion/AnalyticsLive";
 import { AUTOMATION_LINGER_MS, AutomationBreakout, AutomationScreen } from "@/components/automation/Automation";
@@ -13,8 +14,11 @@ const CONCEPT = { title: "Digital Product Development", value: "From first idea 
 /** The other proposal: one person's path through the site. */
 const JOURNEY = { ...CONCEPT, value: "Tools that help people decide and act." };
 
+/** The third proposal: the skills assessment as the main event, in Liz's words. */
+const BUSINESS = { title: "Digital Product Development", value: "I build tools that turn people’s answers into practical next steps.", evidence: "Featured project: Quit Your Life and Travel" };
+
 /** The hero with every signature motion built so far. */
-export default function HeroCarousel({ concept }: { concept?: "calculator" | "journey" }) {
+export default function HeroCarousel({ concept }: { concept?: "calculator" | "journey" | "idea" }) {
   const [walked, setWalked] = useState(false);
   const later = useRef<ReturnType<typeof setTimeout>>(undefined);
   // The path returns to its first page once the display is well behind the front.
@@ -30,7 +34,9 @@ export default function HeroCarousel({ concept }: { concept?: "calculator" | "jo
     <RefinedCarousel
       analytics={{ screen: <LiveScreen k={k} variant="live" />, breakout: (_run, playing) => <LiveBreakout k={k} variant="live" playing={playing} onSettle={setK} /> }}
       n8n={{ screen: <AutomationScreen done={done} />, breakout: (_run, playing) => <AutomationBreakout playing={playing} onDone={setDone} />, linger: AUTOMATION_LINGER_MS }}
-      qylat={concept === "journey"
+      qylat={concept === "idea"
+        ? { screen: <IdeaScreen done={walked} />, breakout: (_run, playing) => <IdeaBreakout playing={playing} onDone={walk} />, copy: BUSINESS, linger: IDEA_LINGER_MS }
+        : concept === "journey"
         ? { screen: <JourneyScreen done={walked} />, breakout: (_run, playing) => <JourneyBreakout playing={playing} onDone={walk} />, copy: JOURNEY, linger: JOURNEY_LINGER_MS }
         : concept
         ? { screen: <RunwayScreen done={worked} />, breakout: (_run, playing) => <RunwayBreakout playing={playing} onDone={setWorked} />, copy: CONCEPT }
