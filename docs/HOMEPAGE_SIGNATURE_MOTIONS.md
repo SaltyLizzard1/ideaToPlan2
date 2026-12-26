@@ -67,7 +67,7 @@ the result, then the calculator that result links to. Checked in the QYLAT code:
 into the calculator. Booking is an outbound link to Cal.com, so no booking is shown. The live result card sits on near black;
 the display keeps it on the light page color. Playback for both concepts is shared in `components/runway/usePlayback.ts`.
 
-### Third concept: the business idea (26 December 2026, awaiting review)
+### Third concept: the business idea (26 December 2026, not approved, kept for comparison)
 
 Route `/prototype/analytics-lab/qylat-idea`; files `components/idea/`. Runway (9 to 11 months), "How will you earn abroad?",
 two skills, then the match lifts forward with why it fits and one first step. The match is from Liz's own Discover Your
@@ -76,6 +76,13 @@ display says "Work for yourself". Only the two skills named in the result are sh
 reconstructed. "Freedom & location independence" is a real choice in the assessment. The calculator has no link to the
 assessment, so the question is a transition, not a button. Left out because no source is stored with them: income range,
 saturation, "most consultants cannot offer" and "fewer than 15%". The result link is not recorded here.
+
+### Fourth concept: the results unfold (26 December 2026, still only, awaiting approval)
+
+Route `/prototype/analytics-lab/qylat-still`; file `components/unfold/Unfold.tsx`. One layered view replaces the full-screen
+question: a profile on the left (an example preference and the two skills), the real match lifted forward on the right, and
+a line from each skill to what it makes possible. Nothing animates until the composition is approved. The planned fan of
+three ideas needs two more real matches from the same result; none are invented.
 
 ## QYLAT website, first version: set aside (24 December 2026)
 
