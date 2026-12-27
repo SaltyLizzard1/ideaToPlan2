@@ -44,7 +44,7 @@ function Front() {
 
       <Card x={650} y={98} w={516} h={200} turn={2.4}>
         <Say x={684} y={142} size={24} w={600} c={LEAF}>REMOTE JOB</Say>
-        <Say x={683} y={194} size={44} serif c={INK}>Customer Success Manager</Say>
+        <Say x={683} y={192} size={39} serif c={INK}>Customer Success Manager</Say>
       </Card>
       <Card x={650} y={478} w={516} h={196} turn={-2.4}>
         <Say x={684} y={574} size={24} w={600} c={LEAF}>BUSINESS</Say>
