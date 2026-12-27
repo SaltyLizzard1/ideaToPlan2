@@ -15,21 +15,21 @@ export { QUIZ_LINGER_MS } from "./model";
  * half the frame rate. So each color is a variable: the screen gets it corrected
  * for that brightening, the moving layers get the site's color as it is.
  */
-const PALETTE = ["#1d2430", "#2c3340", "#2d1a00", "#6b707a", "#8b6914", "#91a882", "#92959b", "#b9bbc0", "#c9a030", "#d5d6cd", "#d8d6d3", "#d9be5c", "#ddb945", "#ddd8d0", "#e1ddd8", "#e2c04c", "#e8c84a", "#ebf0e6", "#ece8e0", "#f3de7e", "#fbf6e3", "#fdfbf3", "#fff", "#fffefb"];
-const V = (hex: string) => `var(--c${hex.slice(1).toLowerCase()})`;
+const PALETTE = ["#5e7a4e", "#7d8478", "#1d2430", "#2c3340", "#2d1a00", "#6b707a", "#8b6914", "#91a882", "#92959b", "#b9bbc0", "#c9a030", "#d5d6cd", "#d8d6d3", "#d9be5c", "#ddb945", "#ddd8d0", "#e1ddd8", "#e2c04c", "#e8c84a", "#ebf0e6", "#ece8e0", "#f3de7e", "#fbf6e3", "#fdfbf3", "#fff", "#fffefb"];
+export const V = (hex: string) => `var(--c${hex.slice(1).toLowerCase()})`;
 const full = (h: string) => (h.length === 4 ? [...h.slice(1)].map((x) => x + x).join("") : h.slice(1));
 function corrected(hex: string) {
   const [r, g, b] = [0, 2, 4].map((i) => (parseInt(full(hex).slice(i, i + 2), 16) / 1.12)), y = 0.213 * r + 0.715 * g + 0.072 * b;
   return `rgb(${[r, g, b].map((v) => Math.round(Math.max(0, Math.min(255, y + (v - y) * 0.8)))).join(" ")})`;
 }
 const colors = (f: (hex: string) => string) => Object.fromEntries(PALETTE.map((h) => [`--c${h.slice(1)}`, f(h)])) as CSSProperties;
-const AS_IS = colors((h) => h), ON_SCREEN = colors(corrected);
+export const AS_IS = colors((h) => h), ON_SCREEN = colors(corrected);
 
 // The assessment page's own colors.
 const SAGE = V("#EBF0E6"), HEAD = V("#91A882"), ESPRESSO = V("#2D1A00"), SLATE = V("#2C3340"), QUIET = V("#6B707A"), GOLD = V("#E8C84A"), CREAM = V("#FBF6E3"), RULE = V("#C9A030"), PILL = V("#D8D6D3");
 const SANS = "var(--font-inter, Inter), Inter, system-ui, sans-serif", SERIF = "'Cormorant Garamond', var(--font-cormorant, Georgia), Georgia, serif";
 
-const Say = ({ x, y, size, w = 500, c = SLATE, serif, anchor, italic, children }: { x: number; y: number; size: number; w?: number; c?: string; serif?: boolean; anchor?: "middle" | "end"; italic?: boolean; children: ReactNode }) => (
+export const Say = ({ x, y, size, w = 500, c = SLATE, serif, anchor, italic, children }: { x: number; y: number; size: number; w?: number; c?: string; serif?: boolean; anchor?: "middle" | "end"; italic?: boolean; children: ReactNode }) => (
   <text x={x} y={y} style={{ fontFamily: serif ? SERIF : SANS }} fontSize={size} fontWeight={serif ? 700 : w} fontStyle={italic ? "italic" : undefined} fill={c} textAnchor={anchor}>{children}</text>
 );
 
@@ -47,7 +47,7 @@ const Button = ({ b, id, children }: { b: typeof NEXT; id: string; children: str
   <g><rect x={b.x} y={b.y} width={b.w} height={b.h} rx="10" fill={`url(#${id})`} stroke={ESPRESSO} strokeWidth="1.75" /><Say x={b.x + b.w / 2} y={b.y + 36} size={27} w={600} c={ESPRESSO} anchor="middle">{children}</Say></g>
 );
 
-function Shell({ note }: { note: string }) {
+export function Shell({ note }: { note: string }) {
   return (
     <>
       <rect width="1280" height="800" fill={SAGE} />

@@ -95,7 +95,7 @@ the live workflow. Missing locally: the model call, the trend list, and confirma
 match. Nothing was submitted, triggered, saved or sent. Income, saturation and price figures are left out. The screen says
 "Illustrative profile, simulated results".
 
-### Sixth concept: a person goes through the quiz (26 December 2026, awaiting review)
+### Sixth concept: a person goes through the quiz (26 December 2026, kept as the optional walk-through)
 
 Route `/prototype/analytics-lab/qylat-quiz`; files `components/quizwalk/`. A cursor answers the five real questions and the
 match lifts forward. Liz's brief: copy the real questions, use the real colors, re-enact a user. Questions, choices, limits
@@ -103,6 +103,15 @@ and wording are generated from the QYLAT repository (`app/assessment/page.tsx`);
 choices. Answers are a sample and labelled. The match is real, from one of Liz's own results, shortened; its reason names
 the two skills chosen on screen. Colors are the site's own: the carousel brightens screens, so each color is corrected for
 that. A correcting CSS filter was tried and halved the frame rate. No brown block sides; depth is a soft gray shadow.
+
+### Seventh concept: three questions (27 December 2026, still only, awaiting approval)
+
+Route `/prototype/analytics-lab/qylat-questions`; file `components/questions/Questions.tsx`. Liz's idea: show the decisions a
+visitor makes. "Am I ready to go?" (What's Stopping You), "How long will my money last?" (Leap Calculator), "How will I
+support myself?" (Discover Your Idea). The current question is clear, the others fade and keep their answers, and three
+real matches fan out. Planned: about 10 seconds by itself, plus an optional "See how it works" for each question that
+pauses the carousel and opens the walk-through facing forward and larger. The first two answers are an example. No boxes,
+arrows or fixed path: the calculator has no link to the assessment. Nothing is animated or clickable yet.
 
 ## QYLAT website, first version: set aside (24 December 2026)
 
