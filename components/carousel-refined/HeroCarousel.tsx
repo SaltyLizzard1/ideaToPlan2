@@ -9,7 +9,7 @@ import { AUTOMATION_LINGER_MS, AutomationBreakout, AutomationScreen } from "@/co
 import { PLATFORM_LINGER_MS, PlatformBreakout, PlatformScreen } from "@/components/platform/Platform";
 import { RunwayBreakout, RunwayScreen } from "@/components/runway/Runway";
 import { QUIZ_LINGER_MS, QuizBreakout, QuizScreen } from "@/components/quizwalk/QuizWalk";
-import { QuestionsBreakout, QuestionsScreen } from "@/components/questions/Questions";
+import { ASK_LINGER_MS, QuestionsBreakout, QuestionsScreen } from "@/components/questions/Questions";
 import { UnfoldBreakout, UnfoldScreen } from "@/components/unfold/Unfold";
 import RefinedCarousel from "./RefinedCarousel";
 
@@ -39,7 +39,7 @@ export default function HeroCarousel({ concept }: { concept?: "calculator" | "jo
       analytics={{ screen: <LiveScreen k={k} variant="live" />, breakout: (_run, playing) => <LiveBreakout k={k} variant="live" playing={playing} onSettle={setK} /> }}
       n8n={{ screen: <AutomationScreen done={done} />, breakout: (_run, playing) => <AutomationBreakout playing={playing} onDone={setDone} />, linger: AUTOMATION_LINGER_MS }}
       qylat={concept === "questions"
-        ? { screen: <QuestionsScreen />, breakout: () => <QuestionsBreakout />, copy: BUSINESS }
+        ? { screen: <QuestionsScreen done={walked} />, breakout: (_run, playing) => <QuestionsBreakout playing={playing} onDone={walk} />, copy: BUSINESS, linger: ASK_LINGER_MS }
         : concept === "quiz"
         ? { screen: <QuizScreen done={walked} />, breakout: (_run, playing) => <QuizBreakout playing={playing} onDone={walk} />, copy: BUSINESS, linger: QUIZ_LINGER_MS }
         : concept === "profile"
