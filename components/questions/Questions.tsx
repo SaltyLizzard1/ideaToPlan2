@@ -12,7 +12,7 @@ export { ASK_LINGER_MS } from "./model";
 
 const INK = V("#2D1A00"), QUIET = V("#7d8478"), LEAF = V("#5e7a4e"), GOLD = V("#c9a030"), SHADE = V("#2c3340"), SLATE = V("#6b707a");
 
-function Card({ x, y, w, h, front, children }: { x: number; y: number; w: number; h: number; front?: boolean; children: ReactNode }) {
+export function Card({ x, y, w, h, front, children }: { x: number; y: number; w: number; h: number; front?: boolean; children: ReactNode }) {
   const lift = front ? 18 : 7;
   return (
     <>

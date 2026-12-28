@@ -104,7 +104,7 @@ choices. Answers are a sample and labelled. The match is real, from one of Liz's
 the two skills chosen on screen. Colors are the site's own: the carousel brightens screens, so each color is corrected for
 that. A correcting CSS filter was tried and halved the frame rate. No brown block sides; depth is a soft gray shadow.
 
-### Seventh concept: three questions (27 December 2026, look approved, animation awaiting review)
+### Seventh concept: three questions (27 December 2026, look approved; it showed answers without the reasoning)
 
 Route `/prototype/analytics-lab/qylat-questions`; files `components/questions/`. Liz's idea: show the decisions a
 visitor makes. "Am I ready to go?" (What's Stopping You), "How long will my money last?" (Leap Calculator), "How will I
@@ -113,6 +113,15 @@ real matches fan out. The story takes 8 seconds and the display stays in front a
 pauses the carousel and opens the walk-through facing forward and larger. The first two answers are an example. No boxes,
 arrows or fixed path: the calculator has no link to the assessment. "See how it works" is drawn but not clickable yet. The
 figure 11 uses the plain font because the heading font draws it like the Roman numeral II.
+
+### Eighth concept: two choices (28 December 2026, approved for preview, awaiting review)
+
+Route `/prototype/analytics-lab/qylat-choices`; files `components/choices/`. Each result grows out of what the visitor said.
+Two of sixteen quiz answers, then "Of 16 answers, money scored lowest" and the Runway Builder result with its two real
+buttons. The calculator is opened first and lands on 11 months; the visitor returns to the same two choices and picks
+Discover Your Idea, enters skills and hours, and gets one real match with why it fits and a first step. The questions,
+buttons, scoring and formula are the site's own. Nothing passes from the calculator to the assessment: the visitor goes
+back and chooses. "See how it works" is left out here. The story takes 15 seconds; the display stays in front about 16.
 
 ## QYLAT website, first version: set aside (24 December 2026)
 

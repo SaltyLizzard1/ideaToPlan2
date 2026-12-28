@@ -16,17 +16,17 @@ const DIMS = ["runway", "logistics", "untethering", "momentum"] as const;
 type Dim = (typeof DIMS)[number];
 /** Four answers per dimension, in the test's order. The last one is the pick on screen. */
 const ANSWERS = [2, 0, 0, 1, 2, 2, 2, 1, 2, 2, 2, 2, 2, 1, 1, PICK];
-const scores = Object.fromEntries(DIMS.map((d, i) => [d, ANSWERS.slice(i * 4, i * 4 + 4).reduce((a, b) => a + b, 0)])) as Record<Dim, number>;
+export const SCORES = Object.fromEntries(DIMS.map((d, i) => [d, ANSWERS.slice(i * 4, i * 4 + 4).reduce((a, b) => a + b, 0)])) as Record<Dim, number>;
 /** The site's rule: all high is ready, all low is a standing start, otherwise the lowest wins, ties in this order. */
 function outcome(s: Record<Dim, number>) {
   if (DIMS.every((d) => s[d] >= 10)) return "ready";
   if (DIMS.every((d) => s[d] <= 4)) return "standing-start";
   return (["momentum", "untethering", "runway", "logistics"] as Dim[]).reduce((low, d) => (s[d] < s[low] ? d : low));
 }
-if (outcome(scores) !== "runway") throw new Error("The example answers no longer lead to the Runway Builder result");
+if (outcome(SCORES) !== "runway") throw new Error("The example answers no longer lead to the Runway Builder result");
 
 export const RESULT = { heading: "You're a Runway Builder.", line: "Your bottleneck: money that survives the move.", primary: "Discover Your Idea", secondary: "Open the Leap Calculator" };
-export const BARS = ([["untethering", "Untethering"], ["runway", "Runway"], ["logistics", "Logistics"], ["momentum", "Momentum"]] as [Dim, string][]).map(([id, label], i) => ({ id, label, score: scores[id], y: 212 + i * 54 }));
+export const BARS = ([["untethering", "Untethering"], ["runway", "Runway"], ["logistics", "Logistics"], ["momentum", "Momentum"]] as [Dim, string][]).map(([id, label], i) => ({ id, label, score: SCORES[id], y: 212 + i * 54 }));
 export const BAR = { x: 400, w: 580, h: 34 };
 export const option = (i: number) => ({ x: 222, y: 298 + i * 88, w: 836, h: 72 });
 export const BUTTON = { x: 626, y: 588, w: 420, h: 68 };

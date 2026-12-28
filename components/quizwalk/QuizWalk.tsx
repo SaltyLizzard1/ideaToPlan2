@@ -47,7 +47,7 @@ const Button = ({ b, id, children }: { b: typeof NEXT; id: string; children: str
   <g><rect x={b.x} y={b.y} width={b.w} height={b.h} rx="10" fill={`url(#${id})`} stroke={ESPRESSO} strokeWidth="1.75" /><Say x={b.x + b.w / 2} y={b.y + 36} size={27} w={600} c={ESPRESSO} anchor="middle">{children}</Say></g>
 );
 
-export function Shell({ note }: { note: string }) {
+export function Shell({ note, size = 24 }: { note: string; size?: number }) {
   return (
     <>
       <rect width="1280" height="800" fill={SAGE} />
@@ -56,7 +56,7 @@ export function Shell({ note }: { note: string }) {
       <rect width="1280" height="62" fill={HEAD} />
       <rect y="62" width="1280" height="3" fill={RULE} />
       <image href="/prototype/qylat/logo.webp" x="28" y="3" width="156" height="56" />
-      <Say x={1180} y={40} size={24} w={600} c={ESPRESSO} anchor="end">{note}</Say>
+      <Say x={1180} y={size > 24 ? 43 : 40} size={size} w={600} c={ESPRESSO} anchor="end">{note}</Say>
     </>
   );
 }

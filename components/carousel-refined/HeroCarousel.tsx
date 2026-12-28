@@ -9,6 +9,7 @@ import { AUTOMATION_LINGER_MS, AutomationBreakout, AutomationScreen } from "@/co
 import { PLATFORM_LINGER_MS, PlatformBreakout, PlatformScreen } from "@/components/platform/Platform";
 import { RunwayBreakout, RunwayScreen } from "@/components/runway/Runway";
 import { QUIZ_LINGER_MS, QuizBreakout, QuizScreen } from "@/components/quizwalk/QuizWalk";
+import { CHOICES_LINGER_MS, ChoicesBreakout, ChoicesScreen } from "@/components/choices/Choices";
 import { ASK_LINGER_MS, QuestionsBreakout, QuestionsScreen } from "@/components/questions/Questions";
 import { UnfoldBreakout, UnfoldScreen } from "@/components/unfold/Unfold";
 import RefinedCarousel from "./RefinedCarousel";
@@ -22,7 +23,7 @@ const JOURNEY = { ...CONCEPT, value: "Tools that help people decide and act." };
 const BUSINESS = { title: "Digital Product Development", value: "I build tools that turn people’s answers into practical next steps.", evidence: "Featured project: Quit Your Life and Travel" };
 
 /** The hero with every signature motion built so far. */
-export default function HeroCarousel({ concept }: { concept?: "calculator" | "journey" | "idea" | "still" | "profile" | "quiz" | "questions" }) {
+export default function HeroCarousel({ concept }: { concept?: "calculator" | "journey" | "idea" | "still" | "profile" | "quiz" | "questions" | "choices" }) {
   const [walked, setWalked] = useState(false);
   const later = useRef<ReturnType<typeof setTimeout>>(undefined);
   // The path returns to its first page once the display is well behind the front.
@@ -38,7 +39,9 @@ export default function HeroCarousel({ concept }: { concept?: "calculator" | "jo
     <RefinedCarousel
       analytics={{ screen: <LiveScreen k={k} variant="live" />, breakout: (_run, playing) => <LiveBreakout k={k} variant="live" playing={playing} onSettle={setK} /> }}
       n8n={{ screen: <AutomationScreen done={done} />, breakout: (_run, playing) => <AutomationBreakout playing={playing} onDone={setDone} />, linger: AUTOMATION_LINGER_MS }}
-      qylat={concept === "questions"
+      qylat={concept === "choices"
+        ? { screen: <ChoicesScreen done={walked} />, breakout: (_run, playing) => <ChoicesBreakout playing={playing} onDone={walk} />, copy: BUSINESS, linger: CHOICES_LINGER_MS }
+        : concept === "questions"
         ? { screen: <QuestionsScreen done={walked} />, breakout: (_run, playing) => <QuestionsBreakout playing={playing} onDone={walk} />, copy: BUSINESS, linger: ASK_LINGER_MS }
         : concept === "quiz"
         ? { screen: <QuizScreen done={walked} />, breakout: (_run, playing) => <QuizBreakout playing={playing} onDone={walk} />, copy: BUSINESS, linger: QUIZ_LINGER_MS }
