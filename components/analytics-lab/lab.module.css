@@ -59,3 +59,14 @@
 @media (min-width: 900px) { .talkSmall { display: none; } }
 /* On phones the label sits at the end of the page instead of over the buttons. */
 @media (max-width: 899px) { .markLow { position: static !important; display: table; margin: 0 20px 20px !important; } }
+
+/* The offer: above the headline where the displays sit close below it, under it on phones. */
+.withOffer { display: flex; flex-direction: column; }
+/* Room for the tail of the g, which the gradient would otherwise cut off. */
+.withOffer h1 span { padding-bottom: 0.14em; margin-bottom: -0.14em; }
+.offer { margin: 16px 0 0; max-width: 21em; color: #e9edf3; font-size: 1.0625rem; line-height: 1.4; text-shadow: 0 0 12px #050b19; }
+@media (min-width: 900px) {
+  .withOffer { top: 12.5%; }
+  .withOffer h1 { font-size: clamp(2.6rem, 4.8vw, 5.6rem); }
+  .offer { order: -1; max-width: none; margin: 0 0 0.55em; font-size: clamp(1.05rem, 1.45vw, 1.6rem); }
+}

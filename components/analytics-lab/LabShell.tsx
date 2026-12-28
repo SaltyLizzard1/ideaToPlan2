@@ -6,7 +6,7 @@ import l from "./lab.module.css";
 import { inquiryMailto } from "@/lib/inquiry";
 
 /** Header and headline: identical HTML around every renderer. */
-export default function LabShell({ children, inquiry = false, logo, talkClass }: { children: ReactNode; inquiry?: boolean; logo?: ReactNode; talkClass?: { wide: string; phone: string } }) {
+export default function LabShell({ children, inquiry = false, logo, talkClass, offer }: { children: ReactNode; /** One sentence saying what is for sale and to whom. For review. */ offer?: string; inquiry?: boolean; logo?: ReactNode; talkClass?: { wide: string; phone: string } }) {
   return (
     <div className={s.page}>
       <section className={s.hero} aria-labelledby="lab-title">
@@ -21,9 +21,9 @@ export default function LabShell({ children, inquiry = false, logo, talkClass }:
           {/* The full menu is hidden on phones; the inquiry link never is. */}
           {inquiry && <a href={inquiryMailto("Homepage prototype")} className={talkClass?.phone ?? l.talkSmall}>Let&apos;s talk</a>}
         </header>
-        <div className={s.intro}>
+        <div className={`${s.intro} ${offer ? l.withOffer : ""}`}>
           <h1 id="lab-title" className={s.headline}>Complex problems.<span>Intelligent solutions.</span></h1>
-          <span className={s.rule} aria-hidden="true" />
+          {offer ? <p className={l.offer}>{offer}</p> : <span className={s.rule} aria-hidden="true" />}
         </div>
         {children}
       </section>

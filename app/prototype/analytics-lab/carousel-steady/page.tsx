@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Steady carousel for review | IdeaToP
 
 export default function SteadyCarouselPage() {
   return (
-    <LabShell inquiry logo={<LogoEntrance className={s.brand} markClass={s.mark} wordClass={s.word} />} talkClass={{ wide: r.talk, phone: `${r.talk} ${r.talkPhone}` }}>
+    <LabShell inquiry offer="I build custom dashboards, automations and websites for enterprise and small business." logo={<LogoEntrance className={s.brand} markClass={s.mark} wordClass={s.word} />} talkClass={{ wide: r.talk, phone: `${r.talk} ${r.talkPhone}` }}>
       <SteadyHero />
     </LabShell>
   );

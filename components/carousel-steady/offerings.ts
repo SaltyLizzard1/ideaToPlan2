@@ -23,8 +23,8 @@ const ILLUSTRATION = "Illustration. Recording to follow.";
 export const OFFERINGS: Record<AppId, Offering> = {
   analytics: {
     title: "Marketing Dashboard",
-    value: "Connect your systems. Trust your data.",
-    evidence: "Portfolio: QYLAT Analytics",
+    value: "I bring your social and website numbers together in one place.",
+    evidence: "Example: QYLAT Analytics, built for my own channels",
     intro: "Your social and website numbers in one place, so you can see what is working.",
     note: "Illustration with made-up data.",
     steps: [
@@ -35,8 +35,8 @@ export const OFFERINGS: Record<AppId, Offering> = {
   },
   media: {
     title: "Video Production Tools",
-    value: "Purpose-built software for the way you work.",
-    evidence: "Portfolio: Media production tooling",
+    value: "I build tools that cut the time you spend on clips and captions.",
+    evidence: "Example: my own video tools",
     intro: "Less time stitching clips and typing captions, more time on the story.",
     note: ILLUSTRATION,
     steps: [
@@ -48,7 +48,7 @@ export const OFFERINGS: Record<AppId, Offering> = {
   qylat: {
     title: "Interactive Websites",
     value: "I build tools that turn people’s answers into practical next steps.",
-    evidence: "Featured project: Quit Your Life and Travel",
+    evidence: "Example: Quit Your Life and Travel, for people planning a move abroad",
     intro: "Your visitors answer a few questions and leave knowing what to do next.",
     note: "Example answers and savings, with the site’s real scoring and formula. The matches come from a real quiz result.",
     steps: [
@@ -59,8 +59,8 @@ export const OFFERINGS: Record<AppId, Offering> = {
   },
   planning: {
     title: "AI Business Plan Builder",
-    value: "Put artificial intelligence to work in your business.",
-    evidence: "Portfolio: IdeaToPlan planning engine",
+    value: "I put AI to work on the research and writing you do over and over.",
+    evidence: "Example: IdeaToPlan’s business plan service",
     intro: "A few answers become a researched, written business plan.",
     note: ILLUSTRATION,
     steps: [
@@ -71,8 +71,8 @@ export const OFFERINGS: Record<AppId, Offering> = {
   },
   n8n: {
     title: "Workflow Automation",
-    value: "Eliminate repetitive work and streamline operations.",
-    evidence: "Portfolio: n8n workflow automation",
+    value: "I automate the repetitive work and leave the final say to you.",
+    evidence: "Example: the workflow behind IdeaToPlan’s business plans",
     intro: "Repetitive work runs by itself, and a person still has the final say.",
     note: "Illustrative run, based on a real workflow.",
     steps: [
