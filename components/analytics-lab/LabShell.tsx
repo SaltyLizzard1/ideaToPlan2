@@ -6,14 +6,14 @@ import l from "./lab.module.css";
 import { inquiryMailto } from "@/lib/inquiry";
 
 /** Header and headline: identical HTML around every renderer. */
-export default function LabShell({ children, inquiry = false, logo, talkClass, offer }: { children: ReactNode; /** One sentence saying what is for sale and to whom. For review. */ offer?: string; inquiry?: boolean; logo?: ReactNode; talkClass?: { wide: string; phone: string } }) {
+export default function LabShell({ children, inquiry = false, logo, talkClass, offer, work = "/case-studies/qylat-analytics" }: { work?: string; children: ReactNode; /** One sentence saying what is for sale and to whom. For review. */ offer?: string; inquiry?: boolean; logo?: ReactNode; talkClass?: { wide: string; phone: string } }) {
   return (
     <div className={s.page}>
       <section className={s.hero} aria-labelledby="lab-title">
         <header className={s.header}>
           <Link href="/prototype/analytics-lab" className={s.brand}>{logo ?? <ExhibitLogo className={s.brand} markClass={s.mark} wordClass={s.word} />}</Link>
           <nav className={s.nav} aria-label="Prototype navigation">
-            <Link href="/case-studies/qylat-analytics">Work</Link>
+            <Link href={work}>Work</Link>
             <Link href="/about">About</Link>
             <span className={s.navRule} aria-hidden="true" />
             <a href={inquiryMailto("Homepage prototype")} className={talkClass?.wide ?? s.talk}>Let&apos;s talk</a>

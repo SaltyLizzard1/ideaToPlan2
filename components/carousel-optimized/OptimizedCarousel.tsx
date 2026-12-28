@@ -242,7 +242,7 @@ function Slide({
       </div>
       <motion.span className={s.halo} style={{ opacity: halo }} aria-hidden="true" />
       {steady
-        ? active && <button type="button" className={`${s.slideBtn} ${c.openBtn}`} aria-label={`Open ${title} full screen`} />
+        ? active && <button type="button" className={`${s.slideBtn} ${c.openBtn}`} aria-label={`Open ${title}`} />
         : !active && <button type="button" className={s.slideBtn} tabIndex={-1} aria-hidden="true" onClick={() => onSelect(index)} />}
     </motion.div>
   );

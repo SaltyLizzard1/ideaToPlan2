@@ -163,3 +163,12 @@ for a small tilted screen and wastes a full-size one. `QylatDetail.tsx` replaces
 the three tools, then the working behind each result (money answers and scores; monthly costs, savings and months; quiz answers
 and matches). HTML in the site's own colors, no story animation. On phones it flows at its own size, result first.
 The carousel itself still shows the short, large-type story.
+
+## Portfolio: carousel plus one work page (28 December 2026, awaiting review)
+
+Liz's decisions: the moving carousel stays; a clicked screen goes to that project's own place on a page, with detail and links
+the screen cannot hold; nothing is told twice. So the carousel is the overview and `/portfolio/work` holds the detail, one
+section per project (`#marketing-dashboard` is the first). Only that project is built. The other four still open full screen.
+Figures come from the QYLAT Analytics case study. After approval: the other four sections, then background, how she works with a
+client and contact, below the carousel. Not yet confirmed by Liz: using her awards and migration count, and saying that AI helps
+write the code.
