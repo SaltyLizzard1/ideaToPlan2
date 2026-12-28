@@ -1,6 +1,5 @@
 import type { AppId } from "@/components/coverflow/apps";
 import { RUN_MS } from "@/components/automation/engine";
-import { CHOICES_MS } from "@/components/choices/model";
 
 // Proposed wording for review (28 December 2026). The approved wording stays in
 // carousel-optimized/capabilities.ts until Liz decides.
@@ -9,6 +8,7 @@ import { CHOICES_MS } from "@/components/choices/model";
 
 /** x, y, width, height in the screen's 1280 x 800 units. */
 export type View = [number, number, number, number];
+export const WHOLE: View = [0, 0, 1280, 800];
 export type Step = {
   title: string; text: string;
   /** What to bring closer. Phones always go closer; wide windows only where the drawing is small. */
@@ -18,7 +18,6 @@ export type Step = {
 };
 export type Offering = { title: string; value: string; evidence: string; intro: string; steps: Step[]; note: string };
 
-export const WHOLE: View = [0, 0, 1280, 800];
 const ILLUSTRATION = "Illustration. Recording to follow.";
 
 export const OFFERINGS: Record<AppId, Offering> = {
@@ -51,11 +50,11 @@ export const OFFERINGS: Record<AppId, Offering> = {
     value: "I build tools that turn people’s answers into practical next steps.",
     evidence: "Featured project: Quit Your Life and Travel",
     intro: "Your visitors answer a few questions and leave knowing what to do next.",
-    note: "Example visitor.",
+    note: "Example answers and savings, with the site’s real scoring and formula. The matches come from a real quiz result.",
     steps: [
-      { title: "Ask what matters", text: "The visitor’s answers show what is holding them back, and what to try next.", view: [556, 84, 624, 600], play: [0, 4300] },
-      { title: "Do the math for them", text: "A calculator turns savings and costs into a clear number of months.", view: [556, 84, 624, 600], play: [4700, 8600] },
-      { title: "End with a next step", text: "They get a match, why it fits, and one thing to do first.", view: [556, 84, 624, 600], play: [9000, CHOICES_MS] },
+      { title: "Ask what matters", text: "Sixteen questions show which part of the move is holding them back.", view: WHOLE },
+      { title: "Do the math for them", text: "Savings and monthly costs become a clear number of months, and small changes show right away.", view: WHOLE },
+      { title: "End with a next step", text: "They get work that fits their skills, why it fits, and one thing to do first.", view: WHOLE },
     ],
   },
   planning: {

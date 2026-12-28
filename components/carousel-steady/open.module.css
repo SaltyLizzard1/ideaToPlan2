@@ -115,3 +115,7 @@
   .drawing[data-ready] { transition: none; }
   .drawing svg * { animation: none !important; }
 }
+/* A screen that flows at its own size (QYLAT on a phone). */
+.frame[data-flows] { aspect-ratio: auto !important; }
+.frame[data-flows] .drawing { position: static; width: 100%; height: auto; }
+.figure:has([data-flows]) { position: static !important; }

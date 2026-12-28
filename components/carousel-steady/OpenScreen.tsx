@@ -6,15 +6,14 @@ import { LiveScreen } from "@/components/analytics-motion/AnalyticsLive";
 import { AutomationAt } from "@/components/automation/Automation";
 import { RUN_MS } from "@/components/automation/engine";
 import { ORDER } from "@/components/carousel-optimized/OptimizedCarousel";
-import { ChoicesAt } from "@/components/choices/Choices";
-import { CHOICES_MS } from "@/components/choices/model";
 import { MediaScreen, PlanningScreen } from "@/components/coverflow/AppScreens";
 import { APPS, type AppId } from "@/components/coverflow/apps";
 import { inquiryMailto } from "@/lib/inquiry";
 import { OFFERINGS, WHOLE, type View } from "./offerings";
+import QylatDetail from "./QylatDetail";
 import o from "./open.module.css";
 
-const END: Partial<Record<AppId, number>> = { qylat: CHOICES_MS, n8n: RUN_MS };
+const END: Partial<Record<AppId, number>> = { n8n: RUN_MS };
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** The clock of a story: runs through the chosen part, or shows its end. */
@@ -36,10 +35,10 @@ function useClock(part: [number, number] | undefined, end: number, key: string) 
   return now.key === key ? now.t : part[typeof window !== "undefined" && calm() ? 1 : 0];
 }
 
-function Drawing({ id, t }: { id: AppId; t: number }): ReactNode {
+function Drawing({ id, t, step, narrow }: { id: AppId; t: number; step: number; narrow: boolean }): ReactNode {
   if (id === "analytics") return <LiveScreen k={0} variant="live" />;
   if (id === "n8n") return <AutomationAt t={t} />;
-  if (id === "qylat") return <ChoicesAt t={t} />;
+  if (id === "qylat") return <QylatDetail step={step} narrow={narrow} />;
   return id === "media" ? <MediaScreen /> : <PlanningScreen />;
 }
 
@@ -55,6 +54,9 @@ export default function OpenScreen({ id, from, onShow, onClose }: { id: AppId; f
   const next = ORDER[(here + 1) % ORDER.length];
   const current = step >= 0 ? it.steps[step] : null;
   const t = useClock(current?.play, END[id] ?? 0, `${id}-${step}`);
+
+  // On a phone the QYLAT screen is a page of its own, at its own size.
+  const flows = id === "qylat" && !!size?.phone;
 
   useLayoutEffect(() => {
     const d = dialog.current, f = frame.current;
@@ -81,13 +83,17 @@ export default function OpenScreen({ id, from, onShow, onClose }: { id: AppId; f
     if (el && row) row.scrollTo({ left: el.offsetLeft - (row.clientWidth - el.clientWidth) / 2, behavior: calm() ? "auto" : "smooth" });
   }, [id]);
 
+  useEffect(() => {
+    if (flows) dialog.current?.scrollTo({ top: 0, behavior: calm() ? "auto" : "smooth" });
+  }, [flows, step]);
+
   const show = (to: AppId) => { setAt({ id: to, step: -1 }); onShow(to); };
   const go = (to: number) => setAt({ id, step: to });
   const forward = () => (step < it.steps.length - 1 ? go(step + 1) : show(next));
 
   const view: View = !current ? WHOLE : size?.phone ? current.view : current.wide ?? WHOLE;
   let transform = "none";
-  if (size) {
+  if (size && !flows) {
     const k = Math.min(size.w / view[2], size.h / view[3]);
     // Centred on the part, without showing anything beyond the drawing where it can be avoided.
     const place = (room: number, all: number, start: number, len: number) => {
@@ -115,9 +121,9 @@ export default function OpenScreen({ id, from, onShow, onClose }: { id: AppId; f
       <div className={o.body}>
         <figure className={o.figure}>
         {/* A click on the screen does what the button beside it does. */}
-        <div ref={frame} className={o.frame} data-screen={id} onClick={forward}>
+        <div ref={frame} className={o.frame} data-screen={id} data-flows={flows ? "" : undefined} onClick={forward}>
           <div key={id} className={o.drawing} data-own={id === "qylat" ? "" : undefined} style={{ transform, visibility: size ? undefined : "hidden" }} data-ready={size ? "" : undefined}>
-            <Drawing id={id} t={t} />
+            <Drawing id={id} t={t} step={step} narrow={flows} />
           </div>
         </div>
         <figcaption className={o.note}>{it.note}</figcaption>

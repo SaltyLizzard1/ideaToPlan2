@@ -155,3 +155,11 @@ Marketing Dashboard, Video Production Tools, Interactive Websites, AI Business P
 Checked: 30 of 30 clicks during a move open the display that was pressed; six window sizes, keyboard, reduced motion and lite.
 Frame rate of a move on the test machine without a graphics chip is the same as before (about 18). Not measured on the Lenovo
 or Samsung. The approved routes have identical positions before and after, and differ no more than one build differs from itself.
+
+### QYLAT at full size: redesigned (28 December 2026, awaiting review)
+
+Liz: the text on the opened QYLAT screen is "way too big" and should deliver better information. The carousel drawing is sized
+for a small tilted screen and wastes a full-size one. `QylatDetail.tsx` replaces it in the full-screen view only: an overview of
+the three tools, then the working behind each result (money answers and scores; monthly costs, savings and months; quiz answers
+and matches). HTML in the site's own colors, no story animation. On phones it flows at its own size, result first.
+The carousel itself still shows the short, large-type story.
