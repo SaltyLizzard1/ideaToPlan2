@@ -149,6 +149,11 @@ export function AutomationScreen({ done }: { done: boolean }) {
   );
 }
 
+/** The screen at one moment of the run, for the full-screen view. */
+export const AutomationAt = ({ t }: { t: number }) => (
+  <svg viewBox="0 0 1280 800" aria-hidden="true"><Ground id="anG" /><Pipeline t={t} bo={0} /></svg>
+);
+
 /** Extra time in front so the whole run and its result can be seen. */
 export const AUTOMATION_LINGER_MS = 5200;
 

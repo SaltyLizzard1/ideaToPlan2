@@ -4,11 +4,15 @@ Start here if you are picking this work up in a new session.
 
 ## Where things are
 
-- Branch: `concept/qylat-calculator`. Nothing here is merged. `master` deploys production: never push it.
+- Branch: `concept/steady-carousel` (built on `concept/qylat-calculator`). Nothing here is merged. `master` deploys production: never push it.
 - Everything is an unindexed prototype under `/prototype/analytics-lab/`.
 - Main hero preview: `/carousel-refined`. It still shows the first QYLAT version.
 - Latest QYLAT version: `/qylat-choices` (`components/choices/`). **Awaiting Liz's answer:** may it replace the QYLAT
   display in the main hero preview?
+- Newest: `/carousel-steady` (`components/carousel-steady/`). Displays hold still, every screen carries a title, and a
+  click opens any screen full screen with a guided walk-through. **Awaiting Liz's review**, titles included. It is switched
+  on by the `steady` prop of `OptimizedCarousel`; without the prop the engine behaves as before. Next after approval: a
+  deeper 3D look.
 - Protected speed baseline: `/carousel-optimized`. Do not change its behavior.
 
 | Display | Status |

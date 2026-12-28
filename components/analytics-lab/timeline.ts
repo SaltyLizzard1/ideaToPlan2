@@ -44,7 +44,7 @@ export type Geo = {
   bar: number; screen: { x: number; y: number; w: number; h: number }; u: number; D: number;
 };
 
-export function layoutGeo(w: number, h: number, vw: number): Geo {
+export function layoutGeo(w: number, h: number, vw: number, titleBar?: number): Geo {
   const mobile = w < 900;
   const path = mobile ? MOBILE : DESKTOP;
   const shift = mobile ? 0 : clamp((1.78 - w / h) * 0.18, 0, 0.035);
@@ -52,7 +52,7 @@ export function layoutGeo(w: number, h: number, vw: number): Geo {
   const pad = 0.0045 * cw;
   const w1 = cw - 2 * pad;
   const w2 = w1 * (1 - 0.024);
-  const bar = clamp(0.023 * vw, 22, 38);
+  const bar = titleBar ?? clamp(0.023 * vw, 22, 38);
   const sw = w2 - 2;
   const sh = sw * 0.625;
   const winH = bar + sh + 2;

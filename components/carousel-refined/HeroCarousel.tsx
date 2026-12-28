@@ -12,6 +12,7 @@ import { QUIZ_LINGER_MS, QuizBreakout, QuizScreen } from "@/components/quizwalk/
 import { CHOICES_LINGER_MS, ChoicesBreakout, ChoicesScreen } from "@/components/choices/Choices";
 import { ASK_LINGER_MS, QuestionsBreakout, QuestionsScreen } from "@/components/questions/Questions";
 import { UnfoldBreakout, UnfoldScreen } from "@/components/unfold/Unfold";
+import type { Kit, Steady } from "@/components/carousel-optimized/OptimizedCarousel";
 import RefinedCarousel from "./RefinedCarousel";
 
 /** Proposed December 2026: one real tool, no customer activity, and wording about what was built. */
@@ -23,7 +24,7 @@ const JOURNEY = { ...CONCEPT, value: "Tools that help people decide and act." };
 const BUSINESS = { title: "Digital Product Development", value: "I build tools that turn people’s answers into practical next steps.", evidence: "Featured project: Quit Your Life and Travel" };
 
 /** The hero with every signature motion built so far. */
-export default function HeroCarousel({ concept }: { concept?: "calculator" | "journey" | "idea" | "still" | "profile" | "quiz" | "questions" | "choices" }) {
+export default function HeroCarousel({ concept, steady, copy }: { steady?: Steady; copy?: Kit["copy"]; concept?: "calculator" | "journey" | "idea" | "still" | "profile" | "quiz" | "questions" | "choices" }) {
   const [walked, setWalked] = useState(false);
   const later = useRef<ReturnType<typeof setTimeout>>(undefined);
   // The path returns to its first page once the display is well behind the front.
@@ -37,6 +38,8 @@ export default function HeroCarousel({ concept }: { concept?: "calculator" | "jo
   const [done, setDone] = useState(true);
   return (
     <RefinedCarousel
+      steady={steady}
+      copy={copy}
       analytics={{ screen: <LiveScreen k={k} variant="live" />, breakout: (_run, playing) => <LiveBreakout k={k} variant="live" playing={playing} onSettle={setK} /> }}
       n8n={{ screen: <AutomationScreen done={done} />, breakout: (_run, playing) => <AutomationBreakout playing={playing} onDone={setDone} />, linger: AUTOMATION_LINGER_MS }}
       qylat={concept === "choices"

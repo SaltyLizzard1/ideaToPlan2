@@ -138,3 +138,20 @@ front 1.5 seconds longer than the baseline timing. Reduced motion and lite show 
 
 Performance, test machine without a graphics chip. While QYLAT is out during autoplay, two runs each: baseline
 32.2 fps, this 29.6. Whole carousel, one run each: laptop 33.6 and 31, phone 59.8 and 59.6.
+
+## Steady carousel: awaiting review (28 December 2026)
+
+A reviewer found the carousel rocky, hard to click and unclear about what each screen shows. Causes found in the engine:
+displays drifted while resting (42 px in 4 seconds on a 1280 px window), tilted after the mouse, treated a slightly shaky click as a
+drag, and never received clicks on the side displays, because the flat track lay in front of them in 3D space.
+
+`/carousel-steady` fixes these with one `steady` option: no drift (0 px), no tilt, 14 px before a press becomes a drag, one
+eased move of 1.9 s (0.95 s from the controls), and a move under way is finished rather than reversed. The title sits in
+each screen's top bar. A click opens a native `<dialog>` with the five offerings, three steps each, and the same drawings.
+
+Proposed titles (in `components/carousel-steady/offerings.ts`; approved ones in `capabilities.ts` are untouched):
+Marketing Dashboard, Video Production Tools, Interactive Websites, AI Business Plan Builder, Workflow Automation.
+
+Checked: 30 of 30 clicks during a move open the display that was pressed; six window sizes, keyboard, reduced motion and lite.
+Frame rate of a move on the test machine without a graphics chip is the same as before (about 18). Not measured on the Lenovo
+or Samsung. The approved routes have identical positions before and after, and differ no more than one build differs from itself.

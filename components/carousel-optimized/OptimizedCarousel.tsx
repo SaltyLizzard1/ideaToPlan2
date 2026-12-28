@@ -51,7 +51,22 @@ export type Kit = { screens: Partial<Record<AppId, ReactNode>>; breakouts: Parti
   copy?: Partial<Record<AppId, { title: string; value: string; evidence: string }>>;
 };
 
-const ORDER: AppId[] = ["analytics", "media", "qylat", "planning", "n8n"];
+/**
+ * Optional behaviour for review (December 2026): displays rest completely still,
+ * ignore the mouse until clicked, carry their title, and open when clicked.
+ * Without it the engine is the approved one, unchanged.
+ */
+export type Steady = { opened: AppId | null; onOpen: (id: AppId, from: HTMLElement) => void };
+/** Room for a readable title above each screen, in px. */
+const titleBar = (vw: number) => Math.max(30, Math.min(50, 0.031 * vw));
+const STEADY_MOVE_MS = 1900;
+const STEADY_TWEEN = { duration: 0.95, ease: [0.45, 0, 0.15, 1] as const };
+/** Takes over a movement already under way without a change of speed. */
+const STEADY_SPRING = { type: "spring", stiffness: 60, damping: 16, mass: 1 } as const;
+/** A click with an unsteady hand is still a click. */
+const DRAG_PX = 14;
+
+export const ORDER: AppId[] = ["analytics", "media", "qylat", "planning", "n8n"];
 const APPS: FeaturedApp[] = ORDER.map((id) => ALL_APPS.find((a) => a.id === id)!);
 
 const ACCENT: Record<AppId, { light: string; glow: string }> = {
@@ -83,6 +98,12 @@ function cycleCurve(u: number): number {
   return (2 * w3 - 3 * w2 + 1) * DRIFT + (w3 - 2 * w2 + w) * m + (-2 * w3 + 3 * w2) * (1 - DRIFT) + (w3 - w2) * m;
 }
 
+/** Still for the whole hold, then one move that starts and ends at rest. */
+function steadyCurve(t: number): number {
+  const w = clamp01((t - HOLD_MS) / STEADY_MOVE_MS);
+  return w * w * w * (w * (w * 6 - 15) + 10);
+}
+
 /* ───── Breakout timing within a hold (fractions of HOLD_MS) ───── */
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
@@ -112,7 +133,7 @@ const step = (v: number, n: number) => Math.round(v * n) / n;
 /* ───────────── One window ───────────── */
 
 function Slide({
-  app, index, position, yaw, pitch, bo, rev, lean, geo, box, active, out, run, bare, playing, kit, onSelect,
+  app, index, position, yaw, pitch, bo, rev, lean, geo, box, active, out, run, bare, playing, kit, steady, onSelect,
 }: {
   app: FeaturedApp;
   index: number;
@@ -134,6 +155,7 @@ function Slide({
   /** Autoplay is on (not paused by the visitor). */
   playing: boolean;
   kit?: Kit;
+  steady?: Steady;
   onSelect: (i: number) => void;
 }) {
   const offset = useTransform(position, (p) => wrap(index - p));
@@ -154,6 +176,11 @@ function Slide({
   const [place, setPlace] = useState(() => near(offset.get()));
   useMotionValueEvent(offset, "change", (o) => { const n = near(o); setPlace((was) => (was === n ? was : n)); });
 
+  // The display on the left runs off the page, so its title sits further right.
+  const leftOf = (o: number) => o < -0.5;
+  const [left, setLeft] = useState(() => leftOf(offset.get()));
+  useMotionValueEvent(offset, "change", (o) => { const n = leftOf(o); setLeft((was) => (was === n ? was : n)); });
+
   const videoRef = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const v = videoRef.current;
@@ -162,14 +189,16 @@ function Slide({
     else v.pause();
   }, [active]);
 
+  const title = (kit?.copy?.[app.id] ?? CAPABILITIES[app.id]).title;
   return (
     <motion.div
-      className={s.slide}
+      className={`${s.slide} ${steady ? c.opens : ""}`}
+      data-app={app.id}
       style={{ transform, opacity, zIndex, visibility, "--glow": ACCENT[app.id].glow } as unknown as CSSProperties}
       data-active={active ? "true" : "false"}
       role="group"
       aria-roledescription="slide"
-      aria-label={`${index + 1} of ${N}: ${CAPABILITIES[app.id].title}. Portfolio: ${app.name}`}
+      aria-label={`${index + 1} of ${N}: ${steady ? title : CAPABILITIES[app.id].title}. Portfolio: ${app.name}`}
       aria-hidden={!active}
     >
       <div className={d.device}>
@@ -180,8 +209,9 @@ function Slide({
               <div className={`${s.window} ${d.screenWindow}`}>
                 <div className={s.bar}>
                   <span className={s.lights3} aria-hidden="true"><i /><i /><i /></span>
-                  <span className={s.address}>{app.address}</span>
+                  {steady ? <span className={c.name} data-left={left ? "" : undefined}>{title}</span> : <span className={s.address}>{app.address}</span>}
                   {!app.recording && <span className={s.tag}>Placeholder</span>}
+                  {steady && <svg className={c.expand} viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>}
                 </div>
                 <div className={`${s.screen} ${c.screen}`}>
                   {app.recording ? (
@@ -211,7 +241,9 @@ function Slide({
         ))}
       </div>
       <motion.span className={s.halo} style={{ opacity: halo }} aria-hidden="true" />
-      {!active && <button type="button" className={s.slideBtn} tabIndex={-1} aria-hidden="true" onClick={() => onSelect(index)} />}
+      {steady
+        ? active && <button type="button" className={`${s.slideBtn} ${c.openBtn}`} aria-label={`Open ${title} full screen`} />
+        : !active && <button type="button" className={s.slideBtn} tabIndex={-1} aria-hidden="true" onClick={() => onSelect(index)} />}
     </motion.div>
   );
 }
@@ -220,11 +252,13 @@ function Slide({
 
 type Fx = "auto" | "full" | "lite";
 
-export default function OptimizedCarousel({ kit }: { kit?: Kit } = {}) {
+export default function OptimizedCarousel({ kit, steady }: { kit?: Kit; steady?: Steady } = {}) {
+  const still = !!steady;
+  const opened = steady?.opened ?? null;
   const regionRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const position = useMotionValue(-DRIFT);
+  const position = useMotionValue(still ? 0 : -DRIFT);
   const progress = useMotionValue(0);
   const bo = useMotionValue(0);
   const yaw = useMotionValue(0);
@@ -250,6 +284,8 @@ export default function OptimizedCarousel({ kit }: { kit?: Kit } = {}) {
   const target = useRef(0);
   const dragging = useRef(false);
   const dragged = useRef(false);
+  /** The display that was pressed: a click belongs to it even if it has moved on by the release. */
+  const pressed = useRef<AppId | null>(null);
   const pending = useRef<(() => void) | null>(null);
   const pointer = useRef({ x: 0, y: 0 });
   const fx = useRef<Fx>("auto");
@@ -328,7 +364,7 @@ export default function OptimizedCarousel({ kit }: { kit?: Kit } = {}) {
     const el = stageRef.current;
     if (!el) return;
     const measure = () => {
-      const g = layoutGeo(el.clientWidth, el.clientHeight, window.innerWidth);
+      const g = layoutGeo(el.clientWidth, el.clientHeight, window.innerWidth, still ? titleBar(window.innerWidth) : undefined);
       geo.current = g;
       setLayout(g);
       rev.set(rev.get() + 1);
@@ -338,7 +374,7 @@ export default function OptimizedCarousel({ kit }: { kit?: Kit } = {}) {
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [measureTitle, rev]);
+  }, [measureTitle, rev, still]);
 
   useMotionValueEvent(position, "change", (v) => {
     const i = mod(Math.round(v), N);
@@ -360,13 +396,14 @@ export default function OptimizedCarousel({ kit }: { kit?: Kit } = {}) {
         anim.current = null;
         return;
       }
-      const controls = animate(position, to, how === "tween" ? NAV_TWEEN : FLING_SPRING);
+      const moving = Math.abs(position.getVelocity()) > 0.05;
+      const controls = animate(position, to, still ? (how === "tween" && !moving ? STEADY_TWEEN : STEADY_SPRING) : how === "tween" ? NAV_TWEEN : FLING_SPRING);
       anim.current = controls;
       controls.then(() => {
         if (anim.current === controls) anim.current = null;
       });
     },
-    [position, reduced]
+    [position, reduced, still]
   );
   const move = useCallback((by: number) => goTo(target.current + by), [goTo]);
   const select = useCallback((i: number) => goTo(target.current + Math.round(wrap(i - mod(target.current, N)))), [goTo]);
@@ -384,8 +421,25 @@ export default function OptimizedCarousel({ kit }: { kit?: Kit } = {}) {
   );
 
   /* ───── One frame loop: autoplay, breakout and tilt ───── */
-  const live = useRef({ playing, hovered, focused, lite, owner, run, linger: kit?.linger });
-  live.current = { playing, hovered, focused, lite, owner, run, linger: kit?.linger };
+  const live = useRef({ playing, hovered, focused, lite, owner, run, opened, linger: kit?.linger });
+  live.current = { playing, hovered, focused, lite, owner, run, opened, linger: kit?.linger };
+
+  // While a display is open full screen, the carousel behind it moves to match, unseen.
+  useEffect(() => {
+    if (!opened) return;
+    setPlaying(false);
+    setHovered(false);
+    anim.current?.stop();
+    anim.current = null;
+    pending.current = null;
+    const now = Math.round(position.get());
+    const to = now + Math.round(wrap(ORDER.indexOf(opened) - mod(now, N)));
+    target.current = to;
+    if (to === position.get()) return;
+    bo.set(0);
+    const t = setTimeout(() => position.set(to), reduced ? 0 : 450);
+    return () => { clearTimeout(t); position.set(to); };
+  }, [opened, bo, position, reduced]);
 
   useEffect(() => {
     // Reduced motion: nothing moves by itself, so there is no loop at all.
@@ -424,6 +478,7 @@ export default function OptimizedCarousel({ kit }: { kit?: Kit } = {}) {
         }
       }
 
+      if (L.opened) return;
       const autoplaying = L.playing && !L.hovered && !L.focused;
       let ph = -1;
       if (!hidden && !dragging.current) {
@@ -435,16 +490,17 @@ export default function OptimizedCarousel({ kit }: { kit?: Kit } = {}) {
             auto.on = true;
             auto.from = position.get();
             auto.base = Math.round(auto.from);
-            auto.t = clamp01((auto.from - auto.base + DRIFT) / (2 * DRIFT)) * HOLD_MS;
+            auto.t = still ? (bo.get() > 0.02 ? 0.3 * HOLD_MS : 0) : clamp01((auto.from - auto.base + DRIFT) / (2 * DRIFT)) * HOLD_MS;
             auto.blendT = 0;
           }
           const extra = L.lite ? 0 : L.linger?.[APPS[mod(auto.base, N)].id] ?? 0;
           auto.t += extra && auto.t > OUT_FROM && auto.t < OUT_TO ? (dt * (OUT_TO - OUT_FROM)) / (OUT_TO - OUT_FROM + extra) : dt;
-          if (auto.t >= CYCLE_MS) {
-            auto.t -= CYCLE_MS;
+          const cycle = still ? HOLD_MS + STEADY_MOVE_MS : CYCLE_MS;
+          if (auto.t >= cycle) {
+            auto.t -= cycle;
             auto.base += 1;
           }
-          let p = auto.base + cycleCurve(auto.t / CYCLE_MS);
+          let p = auto.base + (still ? steadyCurve(auto.t) : cycleCurve(auto.t / CYCLE_MS));
           if (auto.blendT < 900) {
             auto.blendT += dt;
             const k = clamp01(auto.blendT / 900);
@@ -457,7 +513,9 @@ export default function OptimizedCarousel({ kit }: { kit?: Kit } = {}) {
         } else if (auto.on) {
           auto.on = false;
           if (!anim.current && !pending.current) {
-            const r = Math.round(position.get());
+            // Steady: finish the move that was under way rather than turning back.
+            const done = position.get() - auto.base;
+            const r = still && done > 0.1 && done < 1 ? auto.base + 1 : Math.round(position.get());
             if (Math.abs(position.get() - r) > 0.001) goTo(r);
           }
         }
@@ -480,7 +538,7 @@ export default function OptimizedCarousel({ kit }: { kit?: Kit } = {}) {
         if (auto.on && ph >= 0) boTarget = breakoutEnvelope(ph);
         else boTarget = resting && !pending.current && Math.abs(p - target.current) < 0.01 ? 1 : 0;
       }
-      if (L.hovered) {
+      if (L.hovered && !still) {
         yawTarget += pointer.current.x * -14;
         pitchTarget = pointer.current.y * 8;
       }
@@ -488,7 +546,7 @@ export default function OptimizedCarousel({ kit }: { kit?: Kit } = {}) {
       let nb = b;
       // Autoplay follows its curve; the limit only matters if it takes over mid-breakout.
       if (auto.on) nb = b + Math.max(-dt / 450, Math.min(dt / 450, boTarget - b));
-      else nb = b + (boTarget - b) * (1 - Math.exp(-dt / (boTarget > b ? 420 : 200)));
+      else nb = b + (boTarget - b) * (1 - Math.exp(-dt / (boTarget > b ? 420 : still ? 100 : 200)));
       if (Math.abs(boTarget - nb) < 0.002) nb = boTarget;
       if (nb !== b) bo.set(nb);
       const k = 1 - Math.exp(-dt / 320);
@@ -514,7 +572,7 @@ export default function OptimizedCarousel({ kit }: { kit?: Kit } = {}) {
       cancelAnimationFrame(raf);
       io.disconnect();
     };
-  }, [bo, goTo, pitch, position, progress, reduced, updateConnector, yaw]);
+  }, [bo, goTo, pitch, position, progress, reduced, still, updateConnector, yaw]);
 
   const app = APPS[active];
   const stageVars = (layout
@@ -572,7 +630,7 @@ export default function OptimizedCarousel({ kit }: { kit?: Kit } = {}) {
       >
         <motion.div
           ref={stageRef}
-          className={`${s.stage} ${c.opt}`}
+          className={`${s.stage} ${c.opt} ${still ? c.steady : ""}`}
           data-lite={lite ? "" : undefined}
           style={stageVars}
           tabIndex={0}
@@ -586,7 +644,15 @@ export default function OptimizedCarousel({ kit }: { kit?: Kit } = {}) {
               manual(() => move(-1), say(active - 1));
             }
           }}
+          onPointerDown={still ? (e) => { pressed.current = (e.target as HTMLElement).closest<HTMLElement>("[data-app]")?.dataset.app as AppId ?? null; } : undefined}
+          onClick={steady ? (e) => {
+            const id = (e.detail > 0 ? pressed.current : null) ?? ((e.target as HTMLElement).closest<HTMLElement>("[data-app]")?.dataset.app as AppId | undefined);
+            pressed.current = null;
+            const el = id && stageRef.current?.querySelector<HTMLElement>(`[data-app=${id}]`);
+            if (id && el && !dragged.current) steady.onOpen(id, el);
+          } : undefined}
           onPanStart={() => {
+            if (still) return;
             anim.current?.stop();
             anim.current = null;
             pending.current = null;
@@ -595,10 +661,20 @@ export default function OptimizedCarousel({ kit }: { kit?: Kit } = {}) {
             setPlaying(false);
           }}
           onPan={(_, info) => {
+            if (still && !dragging.current) {
+              if (Math.abs(info.offset.x) < DRAG_PX) return;
+              anim.current?.stop();
+              anim.current = null;
+              pending.current = null;
+              dragging.current = true;
+              dragged.current = true;
+              setPlaying(false);
+            }
             const along = info.delta.x * 0.85 - info.delta.y * 0.5;
             position.set(position.get() - along / ((geo.current?.w ?? 1440) * (geo.current?.mobile ? 0.6 : 0.42)));
           }}
           onPanEnd={(_, info) => {
+            if (still && !dragging.current) return;
             dragging.current = false;
             const v = info.velocity.x * 0.85 - info.velocity.y * 0.5;
             const fling = -v / ((geo.current?.w ?? 1440) * 0.9);
@@ -626,6 +702,7 @@ export default function OptimizedCarousel({ kit }: { kit?: Kit } = {}) {
                 bare={bare}
                 playing={playing}
                 kit={kit}
+                steady={steady}
                 onSelect={(idx) => {
                   if (dragged.current) return;
                   manual(() => select(idx), say(idx));
@@ -647,13 +724,21 @@ export default function OptimizedCarousel({ kit }: { kit?: Kit } = {}) {
             <p className={c.evidence}>{kit?.copy?.[app.id]?.evidence ?? `Portfolio: ${app.name}`}</p>
           </div>
           <div className={c.actions}>
-            {app.caseStudy && (
+            {steady && (
+              <button type="button" className={`${s.explore} ${c.look}`} onClick={() => {
+                const el = stageRef.current?.querySelector<HTMLElement>(`[data-app=${app.id}]`);
+                if (el) steady.onOpen(app.id, el);
+              }}>
+                Look inside <span aria-hidden="true">→</span>
+              </button>
+            )}
+            {!steady && app.caseStudy && (
               <Link href={app.caseStudy} className={s.explore}>
                 Explore work <span aria-hidden="true">→</span>
               </Link>
             )}
-            <a href={inquiryMailto(words(app.id).title)} className={app.caseStudy ? c.also : s.explore}>
-              Discuss your project {!app.caseStudy && <span aria-hidden="true">→</span>}
+            <a href={inquiryMailto(words(app.id).title)} className={steady || app.caseStudy ? c.also : s.explore}>
+              Discuss your project {!steady && !app.caseStudy && <span aria-hidden="true">→</span>}
             </a>
           </div>
           <div className={s.controls}>

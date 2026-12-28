@@ -119,6 +119,11 @@ export function ChoicesScreen({ done }: { done: boolean }) {
   );
 }
 
+/** The screen at one moment of the story, for the full-screen view. */
+export const ChoicesAt = ({ t }: { t: number }) => (
+  <svg viewBox="0 0 1280 800" aria-hidden="true"><g style={ON_SCREEN}><Shell note="Example visitor" size={34} /><Story f={frame(t, 0)} /></g></svg>
+);
+
 /** Answers, a result with two choices, then each choice in turn. Once per visit. */
 export function ChoicesBreakout({ playing, onDone }: { playing: boolean; onDone: (done: boolean) => void }) {
   const root = usePlayback(frame, CHOICES_MS, playing, onDone);
